@@ -33,7 +33,7 @@ room.addEventListener('focusout', () => { focus = null; show() });
 room.addEventListener('click', e => { const s = who(e); if (!s || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; going = s; show(); setTimeout(() => { going = null; show() }, 2500) });
 addEventListener('pageshow', e => { if (e.persisted) { over = going = null; show() } });      // 从后退缓存里回来的，脚本不会重跑
 
-// 鼠标停一下，就先把那一页在后台打开：点下去时那边的墙已经是完整的。只给有鼠标的设备：一页约 3 MB，手机上费流量。
+// 鼠标停一下，就先把那一页在后台打开：点下去时那边的墙已经是完整的。只给有鼠标的设备：一页 0.4～0.9 MB，手机上费流量。
 // 后台打开期间那一页的脚本会真的跑，底座在这期间不往浏览器里写记录，没点进去就不算来过
 if (mouse) { const s = document.createElement('script'); s.type = 'speculationrules'; s.textContent = JSON.stringify({prerender: [{where: {selector_matches: 'a[data-who]'}, eagerness: 'moderate'}]}); document.head.append(s) }
 

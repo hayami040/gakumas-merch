@@ -67,11 +67,12 @@ function mount(cfg) {
   function piece(k) {
     const spec = P[k], opt = spec[3] || {}, it = by[opt.item || k.split('~')[0]];
     if (!it) { console.error(`[${slug}] place 里的 ${k} 找不到对应的商品`); return }
-    const b = document.createElement('button'), im = new Image();
-    im.alt = ''; im.src = opt.img || `img/${k}.webp`; b.append(im); wall.append(b);
+    // 图用 pics.js 挑的那张小图；没有小图数据的，照旧取原图、等它到了再排
+    const b = document.createElement('button'), pic = window.Pics && Pics.take(k), im = pic ? pic.im : new Image();
+    im.alt = ''; if (!pic) im.src = opt.img || `img/${k}.webp`; b.append(im); wall.append(b);
     b.setAttribute('aria-label', `${it.kind} ${it.size || ''}`.trim());
     const hang = spec[1] === 'h', stand = spec[1] === 's';
-    const o = {k, b, im, it, a: 0, v: 0, hang, stand, shelf: opt.shelf || 0, rot: opt.rot || 0, swing: hang, len: spec[2], quiet: !!(opt.quiet || it.guest)};      // quiet：走近时不点头、收齐时不跟着跳（别人的周边本来就是）
+    const o = {k, b, im, it, a: 0, v: 0, hang, stand, shelf: opt.shelf || 0, rot: opt.rot || 0, swing: hang, len: spec[2], quiet: !!(opt.quiet || it.guest), pic};      // quiet：走近时不点头、收齐时不跟着跳（别人的周边本来就是）
     im.style.transformOrigin = stand ? '50% 100%' : '50% 0';      // 立着的绕底边，挂着的、贴在墙上的绕上沿：晃和歪都绕这里，按钮本身不动
     if (o.rot) im.style.rotate = o.rot + 'deg';
     const show = () => {
@@ -109,7 +110,8 @@ function mount(cfg) {
     b.onmouseleave = () => { if (o.wait) { o.wait = false; return } hide(); emit('hover', {key: k, piece: o, on: false}) };
     b.onblur = () => { b.classList.remove('mf'); hide() };
     b.onclick = e => { b.classList.toggle('mf', !!e.detail); go(k, {pt: e.detail ? cmAt(e.clientX, e.clientY) : null}) };      // mf：鼠标点的。之后按 Escape 退后，这一件外面不冒出键盘的焦点框（core.css）      // 键盘按回车时 detail 是 0，没有“点在哪儿”
-    im.onload = layout;
+    if (!pic) im.onload = layout;
+    whole(im);
     pieces.push(o); return o;
   }
   BACK.forEach(piece);
@@ -127,7 +129,9 @@ function mount(cfg) {
   const overlay = el => { if (typeof el === 'string') el = div(el); view.insertBefore(el, tag); return el };   // 不跟着墙缩放的一层
   const put = (e, x, y, w, h) => Object.assign(e.style, {left: x * u + 'px', top: y * u + 'px', width: w * u + 'px', height: h * u + 'px'});
   const topOf = (o, h) => { const sy = shelves[o.shelf].y; return o.stand ? sy - h : o.hang ? sy + g.hang : P[o.k][1] };
-  const box = o => { const [x, , h] = P[o.k], w = h * o.im.naturalWidth / o.im.naturalHeight; return {x, y: topOf(o, h), w, h} };
+  // 宽高比照原图的：小图缩过，零头对不准。sized：知道多大了，可以排、可以晃
+  const sized = o => o.pic || o.im.naturalWidth;
+  const box = o => { const [x, , h] = P[o.k], w = o.pic ? h * o.pic.w / o.pic.h : h * o.im.naturalWidth / o.im.naturalHeight; return {x, y: topOf(o, h), w, h} };
   const tilt = (o, deg) => { o.rot = deg; o.im.style.rotate = deg ? deg + 'deg' : '' };                         // 把一件歪着摆（或摆正）
 
   // 弹簧：挂件带阻尼地摆，中途再碰到就从当前角度和速度接着摆；邻近的轻轻跟着动。各页自己的摆设用 G.spring 接进同一个循环
@@ -138,7 +142,7 @@ function mount(cfg) {
   function push(o, dir) {                                  // 推一件挂件，同一段架子上邻近的跟着动。邻近按从左到右数（不按 place 里写的先后）；隔得比平常远一倍半以上的不带，分堆挂的时候别的堆不会跟着动
     if (calm || !o || hidden()) return;
     const mid = e => { const b = box(e); return b.x + b.w / 2 };
-    const row = pieces.filter(e => e.hang && e.shelf === o.shelf && e.im.naturalWidth).sort((a, b) => mid(a) - mid(b)), n = row.indexOf(o);
+    const row = pieces.filter(e => e.hang && e.shelf === o.shelf && sized(e)).sort((a, b) => mid(a) - mid(b)), n = row.indexOf(o);
     if (n < 0) { o.v += dir * swing.kick[0]; start(); return }
     const gaps = row.slice(1).map((e, i) => mid(e) - mid(row[i])).sort((a, b) => a - b), usual = gaps.length ? Math.min(18, gaps[gaps.length >> 2]) : 0;      // “平常的间隔”取偏小的那一档，最多 18 厘米：整面墙都挂得稀的时候，隔着半面墙的不会被带动
     row.forEach((e, j) => { const d = Math.abs(j - n); if (d < swing.kick.length && (!d || Math.abs(mid(e) - mid(o)) <= usual * 1.6 * d + .5)) e.v += dir * swing.kick[d] });
@@ -187,7 +191,7 @@ function mount(cfg) {
   function wave(o = {}) {
     const timers = [];
     for (const p of pieces) {
-      if (!p.im.naturalWidth) continue;
+      if (!sized(p)) continue;
       const b = box(p), d = b.x + b.w / 2 - (o.x0 || 0); if (o.dir && d * o.dir < 0) continue;
       const v = (p.hang ? (o.v == null ? 100 : o.v) : p.stand ? (o.stand || 0) : (o.poster || 0)) * Math.exp(-Math.abs(d) / (o.decay || 1e9));
       if (v) timers.push(setTimeout(() => kick(p, v), Math.abs(d) / (o.speed || 400) * 1000 + (o.delay || 0)));
@@ -222,7 +226,7 @@ function mount(cfg) {
     put(floor, -ext, FLOOR, ext * 3, Math.max(g.floorH, view.clientHeight / u)); put(paint, -ext, -H, ext * 3, H * 3);
     if (G) { G.u = u; G.ext = ext }
     emit('layout', u);
-    for (const o of pieces) if (o.im.naturalWidth) { const r = box(o); put(o.b, r.x, r.y, r.w, r.h) }
+    for (const o of pieces) if (sized(o)) { const r = box(o); put(o.b, r.x, r.y, r.w, r.h) }
     apply();
   }
   const pose = () => {                                     // 镜头现在要去的位置：墙的平移和放大
@@ -262,6 +266,27 @@ function mount(cfg) {
     wall.style.transform = `translate(${p.x}px,${p.y}px) scale(${p.z})`; wall.style.setProperty('--z', p.z);      // --z：焦点框按它反过来缩，走近后不会跟着变粗
     $('back').hidden = !near || body.dataset.view === 'list';
     if (G) { G.near = near; G.cx = cx; G.zoom = p.z }
+    sharpen(p);
+  }
+  // 镜头要去的地方，图不够清楚的换成更大的（走近了就是原图）；窗口变大、挪到更细的屏幕上也走这里。
+  // 载完之前不换，不和小图抢；后台预先打开的、被清单盖住的也不换。刚点的那一件先取，到了再取它两边的
+  let loaded = false;
+  function sharpen(p) {
+    if (!loaded || document.prerendering || body.dataset.view !== 'wall') return;
+    const z = u * p.z, vw = innerWidth, vh = view.clientHeight, m = vw * .25, todo = [];
+    for (const o of pieces) {
+      if (!o.pic) continue;
+      const r = box(o), x = p.x + r.x * z, y = p.y + r.y * z, w = r.w * z, h = r.h * z;
+      if (near && (x > vw + m || x + w < -m || y > vh + m || y + h < -m)) continue;
+      const i = Pics.which(o.pic.a, h * (devicePixelRatio || 1), near); if (i > o.pic.i) todo.push([o, i, o.k === lastKey ? -1 : Math.abs(x + w / 2 - vw / 2)]);
+    }
+    todo.sort((a, b) => a[2] - b[2]); if (!todo.length) return;
+    const [first, ...rest] = todo; sharper(first[0], first[1]).then(() => rest.forEach(t => sharper(t[0], t[1])));
+  }
+  function sharper(o, i) {                                 // 先在旁边解好再换上去，换的那一下不闪。没取到就留着小的，下次镜头动了再试
+    const was = o.pic.i, im = new Image(); if (i <= was) return Promise.resolve();
+    o.pic.i = i; im.src = o.pic.a[i][1];
+    return im.decode().then(() => { if (o.pic.i === i) o.im.src = im.src }, () => { if (o.pic.i === i) o.pic.i = was });
   }
   const at = (x, y) => { const p = pose(); return {x: p.x + x * u * p.z, y: p.y + y * u * p.z} };                 // 镜头停稳以后，墙上某个厘米坐标在画面里的像素位置
 
@@ -427,7 +452,7 @@ function mount(cfg) {
   function* listMaker() {                                  // 每建好一节停一下
     const ck = (id, [kind, label, bit]) => `<label><input type="checkbox" data-id="${esc(id)}" data-kind="${kind}"${(marks[id] || 0) & bit ? ' checked' : ''}><span class="box">${cfg.mark ? cfg.mark(kind) : CHECK}</span>${label}</label>`;
     const row = i => {
-      const k = firstPiece(i.id), im = i.img ? `<img src="${esc(i.img)}" alt="" loading="lazy" decoding="async">` : '';
+      const k = firstPiece(i.id), im = i.img ? `<img src="${esc(window.Pics ? Pics.thumb(i.img) : i.img)}" alt="" loading="lazy" decoding="async">` : '';
       return `<div class="r${i.size || i.price ? '' : ' nos'}" data-row="${esc(i.id)}">` +
         (k ? `<button class="pic" data-go="${esc(k)}" aria-label="去墙上看${esc(i.kind)}">${im}</button>` : `<span class="pic">${im}</span>`) +
         `<span class="k">${esc(i.kind)}${i.q ? '<span class="q">待核</span>' : ''}${i.name ? `<small lang="ja">${esc(i.name)}</small>` : ''}</span>` +
@@ -637,6 +662,7 @@ function mount(cfg) {
   document.querySelector('.idols').innerHTML = roster.map(r =>
     `<a${r.slug === slug ? ' aria-current="page"' : ''}${r.ready && r.slug !== slug ? ` href="../${r.slug}/index.html"` : ''} aria-label="${esc(r.name)}"><img src="../../core/nav/${r.slug}.webp" alt=""></a>`).join('');
   const charms = [...document.querySelectorAll('.idols a')].map((a, i) => ({a, im: a.firstChild, x: 0, v: 0, slug: roster[i].slug}));
+  charms.forEach(c => whole(c.im));
   // 窄窗口里这一排横着滚（core.css）：打开时把当前这位滚到中间；那一头还有挂件就记在 data-more-left、data-more-right 上，边上淡出
   const more = ['to-left', 'to-right'].map((c, i) => {
     const b = document.createElement('button'); b.className = 'more ' + c; b.tabIndex = -1; b.setAttribute('aria-hidden', 'true');
@@ -663,9 +689,10 @@ function mount(cfg) {
     if (!craf) { clast = performance.now(); craf = requestAnimationFrame(cstep) }
   };
   // 换人前先取好下一页：鼠标或键盘焦点在某一位上停 0.15 秒（扫过去的不算），就把那一页的 html 和它自己的样式、脚本取进浏览器的缓存，点下去不用从头等。
-  // 照 html 里写的取，不写死文件名（香名江没有 sign.js）；底座的文件已经有了，不取；图要等 page.js 跑起来才知道是哪几张，取不了。
+  // 照 html 里写的取，不写死文件名（香名江没有 sign.js）；底座的文件已经有了，不取。图照她的 small.js 算出一打开要用的那几张小图，也取。
   // 不用浏览器自带的 speculationrules：它的预取只取 html 这一个文件，键盘焦点也不触发
   const fetched = new Set(); let stayT;
+  const get = u => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; document.head.append(l) };
   const stay = a => {
     clearTimeout(stayT); if (!a.href || fetched.has(a.href) || !/^http/.test(location.protocol)) return;
     stayT = setTimeout(() => {
@@ -673,7 +700,7 @@ function mount(cfg) {
       fetch(a.href, {priority: 'low'}).then(r => r.ok ? r.text() : '').then(t => {
         for (const e of new DOMParser().parseFromString(t, 'text/html').querySelectorAll('link[rel=stylesheet],script[src]')) {
           const u = new URL(e.getAttribute('href') || e.getAttribute('src'), a.href).href; if (!u.startsWith(new URL('.', a.href).href)) continue;
-          const l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; document.head.append(l);
+          get(u); if (window.Pics && /\/small\.js$/.test(u)) fetch(u, {priority: 'low'}).then(r => r.text()).then(t => Pics.plan(JSON.parse(t.slice(t.indexOf('{"W"'), t.lastIndexOf(';')))).forEach(p => get(new URL(p, a.href).href))).catch(() => {});
         }
       }).catch(() => {});
     }, 150);
@@ -705,6 +732,8 @@ function mount(cfg) {
 
   G = {
     slug, data, cfg, q, calm, W, H, VIEW, SHELF, FLOOR, wall, view, pieces, u, ext, near, cx, zoom: 1, T, E, swing, from,
+    // 把一片画在自己的摆设里（相册的相纸），画成 cm 厘米高、走近了也要清楚，用哪张图。墙上已经换成更大的就跟着用，不另取
+    img: (k, cm) => { const o = pieces.find(e => e.k === k); return o.pic ? o.pic.a[Math.max(o.pic.i, Pics.which(o.pic.a, cm * nearScale() * (devicePixelRatio || 1), true))][1] : o.im.getAttribute('src') },
     on, off, layer, overlay, put, box, at, tilt, push, kick, hop, wave, spring, play, seats, go, look, seen, back, set, idle, count, layout, visible, ground,
     feted: () => [...feted],
     owed: () => queue.length,                              // 还有几个系列收齐了、等回到墙面补演（done 还没发）
@@ -723,14 +752,14 @@ function mount(cfg) {
   if (body.dataset.view === 'list' && fromYm && when) when.jump(fromYm);      // 在清单里换的人：接着看刚才那个月
   if (fromKeys) { const me = charms.find(c => c.a.hasAttribute('aria-current')); if (me) { me.a.tabIndex = -1; me.a.focus({preventScroll: true}) } }      // 用键盘换的人：焦点留在底部这一排，再按 Tab 就是下一位
   addEventListener('load', () => {
-    layout(); requestAnimationFrame(() => requestAnimationFrame(() => {
+    loaded = true; layout(); requestAnimationFrame(() => requestAnimationFrame(() => doorHeld.then(() => {
       wall.style.transitionDuration = ''; body.classList.remove('boot');
       // 从教室走进来的：镜头还要走多久。站稳了才算站定，进场的动作不在走动时演
       const lag = Math.max(0, doorEnd - performance.now());
       setTimeout(() => nudge(charms.findIndex(c => c.a.hasAttribute('aria-current')), 1, [46]), lag);
       emit('enter'); settle('enter', Math.max(300, lag));  // 第一次画出来以后再过 0.3 秒，才算站定
       const once = () => { off('still', once); whenFree(buildList) }; on('still', once);      // 站定了再趁空闲建清单
-    }));
+    })));
   });
   return G;
 }
@@ -740,6 +769,23 @@ function mount(cfg) {
 // 要在 pagereveal 里读，不能提前：后台预先打开的那一页，拿到的是打开那一刻的旧记录，真的进来以后才是新的
 // 走进来的过渡什么时候走完（performance.now 的时刻）
 let doorEnd = 0;
+let drawn = false, doorHeld = Promise.resolve();           // drawn：第一帧画过了；doorHeld：过渡等图等完了没有
+requestAnimationFrame(() => requestAnimationFrame(() => { drawn = true }));
+// 图没下完先藏着（core.css 的 .late），下完了整张出来；第一帧画过以后才到的，淡进来。不然网慢时大图从上往下一截一截地露，墙上先是一条条细边
+function whole(im) {
+  if (im.complete) return;
+  const show = () => { if (!im.classList.contains('late')) return; im.classList.remove('late'); if (drawn && !calm) im.animate([{opacity: 0}, {}], {duration: T.ack}) };
+  im.classList.add('late'); im.addEventListener('load', show, {once: true}); im.addEventListener('error', show, {once: true});
+}
+// 过渡先停在起点，等墙上的小图到齐再走（最多 0.6 秒）：不然先看见一面空墙，东西过一会儿才冒出来。退回首页那一头也是这样等教室的
+function hold(t) {
+  for (const i of document.querySelectorAll('img.late')) if (i.complete) i.classList.remove('late');      // 已经在手里的，第一帧就画出来
+  const late = document.body.dataset.view === 'list' ? [] : [...document.querySelectorAll('#wall button>img')].filter(i => !(i.complete && i.naturalWidth)); if (!late.length) return;
+  doorHeld = t.ready.then(() => {
+    const run = document.getAnimations().filter(a => a.effect && /^::view-transition/.test(a.effect.pseudoElement || '')); run.forEach(a => a.pause());
+    return Promise.race([Promise.all(late.map(i => i.decode().catch(() => {}))), new Promise(r => setTimeout(r, 600))]).then(() => { run.forEach(a => a.play()); if (doorEnd) doorEnd = performance.now() + T.big + 60 });
+  }, () => {});
+}
 const note = k => { try { return JSON.parse(sessionStorage.getItem(k)) } catch (e) { return null } };
 const quietly = t => { for (const k of ['ready', 'finished', 'updateCallbackDone']) t[k] && t[k].catch(() => {}) };
 // 墙缩着的时候两边会露出来：现在画面里横贯整个窗口的几条（架子、地面、各页自己的横杆）是什么颜色、在多高，照样接出去
@@ -755,7 +801,7 @@ function band() {
   return `${rows.join()},${css.getPropertyValue('--paint')}`;
 }
 addEventListener('pagereveal', e => {
-  const t = e.viewTransition; if (!t) return; quietly(t);
+  const t = e.viewTransition; if (!t) return; quietly(t); hold(t);
   const me = window.Gakumas.page && Gakumas.page.slug, d = note('gakumas-door'), hit = d && d.who === me, api = window.navigation && navigation.activation;
   // 有的浏览器不记“从哪儿来”（旧一点的 Safari），就看首页刚刚有没有留条子；用过就撕掉，不然马上换人再换回来会当成又从首页进来
   if (!me || !t.types || !(api ? isHome(cameFrom()) : hit && Date.now() - d.t < 1e4)) return;

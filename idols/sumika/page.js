@@ -64,12 +64,12 @@ Gakumas.mount({
     };
     function paper(k, n, blank) {
       const o = G.piece(k); if (!o) return '';
-      const [x0, y0, x1, y1] = FOCUS[k] || [0, 0, 1, 1], r = (o.im.naturalWidth || 1) * (x1 - x0) / ((o.im.naturalHeight || 1) * (y1 - y0));
+      const [x0, y0, x1, y1] = FOCUS[k] || [0, 0, 1, 1], b = G.box(o), r = b.w * (x1 - x0) / (b.h * (y1 - y0));
       const h = r >= .8 ? Math.min(41, 43 / r) : Math.min(43 / r, Math.max(66, 32 / r)), w = h * r, top = r >= .8 ? 23 - h / 2 : 2;
       const iw = w / (x1 - x0), ih = h / (y1 - y0), f = v => v.toFixed(2), foot = top + h;
       const bar = o.stand && foot < 60 ? `<path fill="#fdfefa" d="M0 ${f(foot)}H46V${f(foot + 3)}H0Z"/><path fill="#b3c98c" d="M0 ${f(foot + 3)}H46V${f(foot + 4)}H0Z"/>` : '';
       return `<svg viewBox="0 0 54 86" aria-hidden="true"><rect x=".5" y=".5" width="53" height="85" rx="1.500" fill="#fff" stroke="#4a4038"/>` +
-        `<svg x="4" y="5" width="46" height="62" viewBox="0 0 46 62"><rect width="46" height="62" fill="#dbe8bd"/>${bar}<image href="${o.im.getAttribute('src')}" x="${f(23 - w / 2 - x0 * iw)}" y="${f(top - y0 * ih)}" width="${f(iw)}" height="${f(ih)}" preserveAspectRatio="none"/>` +
+        `<svg x="4" y="5" width="46" height="62" viewBox="0 0 46 62"><rect width="46" height="62" fill="#dbe8bd"/>${bar}<image href="${G.img(k, ih / 86 * PH)}" x="${f(23 - w / 2 - x0 * iw)}" y="${f(top - y0 * ih)}" width="${f(iw)}" height="${f(ih)}" preserveAspectRatio="none"/>` +
         `<rect class="milk" width="46" height="62" fill="#f6f4ee"${blank ? '' : ' opacity="0"'}/></svg>` +
         `<g fill="none" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round">${DOODLE[n % 3]}</g></svg>`;
     }

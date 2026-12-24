@@ -80,7 +80,7 @@ Gakumas.mount({
     flag.im.style.transformOrigin = `${POLE * 100}% 100%`;                 // 挥旗绕杆底转
     G.on('layout', () => {
       G.put(suzuri, 227, G.SHELF - 11.8, 21.6, 11.86);
-      if (flag.im.naturalWidth) { const b = G.box(flag); G.put(foot, b.x + b.w * POLE - 3, G.SHELF - 1.6, 6, 1.6) }
+      const b = G.box(flag); if (b.w) G.put(foot, b.x + b.w * POLE - 3, G.SHELF - 1.6, 6, 1.6);
       G.put(corner, G.W, -G.H, G.ext, G.H + G.SHELF + 60);
     });
 
