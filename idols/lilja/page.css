@@ -1,0 +1,19 @@
+/* 葛城リーリヤ：颜色取自她一番くじ历期周边上的淡冰蓝（Part4 照片卡台纸、Part7 挂件）。小柜、徽章、清单里的小猫都只属于这一页 */
+:root{--wall:#bdd9e5;--paint:#cfe5ee;--floor:#a5c8d7;--plank:#fbfdfe;--under:#8fb4c5;--ink:#1f2f3a;--ink2:#445965;--ink3:#5f7480;--rule:#93a7b2;--accent:#2b7a9e;--gold:#9c6f1c;--tempo:1.2s}
+/* 小柜：立在架子前的小木柜，里面的机器人天线露在外头 */
+#wall .cab{perspective-origin:-21.4% 38%}
+.cab>*{position:absolute;pointer-events:none}
+.cab .in,.cab .rim,.cab .bot,.cab .bot span{position:absolute;inset:0}
+.cab .bot{translate:0 2.05%}      /* 还没亮相时矮 0.8 厘米 */
+.cab .dark path,.cab .dark circle{fill:#1d2c45;stroke:#1d2c45}
+.cab .dark path[fill=none]{fill:none}
+.cab .bot .ant{transform-origin:55.4% 35%}
+.cab .pin{width:14.3%;height:10.26%;opacity:0}
+.cab .body{opacity:0}
+.cab .door{left:5%;top:4.1%;width:90%;height:72.8%;transform-origin:100% 50%}
+.cab .door span{position:absolute;inset:0}
+.cab .door .back,.cab .door.turned .face{visibility:hidden}
+.cab .door.turned .back{visibility:visible}
+/* 清单的记号：她签名里那只小猫 */
+.box svg{left:-3px;top:-4px;width:28px;height:28px}
+input:checked+.box{border-color:transparent}

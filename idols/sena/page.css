@@ -1,0 +1,5 @@
+/* 十王星南：颜色取自她周边上的橙（Part6、Part7 的底色一系）。供着ことね的台子、加油毛巾、星形记号都只属于这一页 */
+:root{--wall:#efdfc3;--paint:#f7ecd9;--floor:#e4cba0;--plank:#fffdf8;--under:#cfae7a;--ink:#2b2117;--ink2:#5a4938;--ink3:#7a6752;--rule:#b8a48a;--accent:#b85f0a;--gold:#b0660a;--tempo:1.3s}
+/* 清单的记号：签名末尾一笔画成的那颗星 */
+.box svg{left:-5px;top:-6px;width:32px;height:32px}
+input:checked+.box{border-color:transparent}

@@ -1,0 +1,18 @@
+/* 秦谷美鈴：颜色取自官网人物页的蓝（#829ACA 一系）。光、睡窝、乌龟、铃铛记号都只属于这一页 */
+:root{--wall:#ccd5ea;--paint:#e6ebf7;--floor:#c3cce4;--plank:#fbfcfe;--under:#aab7d3;--ink:#23283a;--accent:#4f6cb0;--gold:#a8751c;--tempo:1.5s}
+.sun{position:absolute;left:0;top:0;pointer-events:none;mix-blend-mode:multiply;overflow:visible;transition:opacity .8s}
+.near .sun{opacity:.3}
+.turtle{transition:left 1.6s ease-in-out}
+.turtle.left svg{transform:scaleX(-1)}
+.turtle .legs{transition:transform .8s ease-in-out;transform-origin:50% 70%}
+.turtle.step .legs{transform:rotate(-7deg)}
+.nap{position:absolute;inset:0;background:#6d7cad;mix-blend-mode:multiply;opacity:0;pointer-events:none;transition:opacity .6s}
+.asleep .nap{opacity:.55;transition:opacity 6s ease-in}
+/* 清单的记号：签名里的那只铃铛，勾上时晃着挂上去 */
+.box svg{left:-6px;top:-14px;width:36px;height:40px;opacity:0;transform:rotate(-24deg) scale(.6);transform-origin:50% 0}
+input:checked+.box{border-color:transparent}
+input:checked+.box svg{opacity:1;transform:none;transition:opacity .15s,transform .9s cubic-bezier(.3,2.4,.4,.8)}
+/* 刺猬热水袋：点一下去手毬页 */
+.hog img{transform-origin:50% 100%;transition:scale var(--t-snap)}
+.hog:active img{scale:.96}
+#wall .hog[hidden]{display:none}

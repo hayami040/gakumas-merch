@@ -1,0 +1,8 @@
+/* 雨夜燕：颜色取自她 Part6、Part7 周边和徽章上的藤紫。朱墨只用在清单的圈和砚台里 */
+:root{--wall:#e4e1f0;--paint:#eceaf6;--floor:#cbc6e2;--plank:#544c84;--under:#2f2950;--ink:#25213a;--ink2:#4b4666;--ink3:#6a6585;--rule:#a29dbb;--accent:#5b54a6;--gold:#4a4391;--shu:#cf3a20;--tempo:1s}
+.corner{background:#d6d2e8;border-left:2px solid #25213a}
+/* 朱圈：大一圈套在方格上，方格的边让开。写的动作在 page.js 的 write()，这里只管最后的样子和取消时褪色 */
+.box svg{left:-7px;top:-9px;width:36px;height:36px;transform:none;overflow:visible;fill:var(--shu);transition:opacity .16s}
+.box .run{fill:none;stroke:#fff;stroke-width:24;stroke-dasharray:100 200;stroke-dashoffset:0}
+input:checked+.box,.box.demo{border-color:transparent}
+input:checked+.box svg,.box.demo svg{opacity:1;transition:none}

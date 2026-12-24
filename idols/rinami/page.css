@@ -1,0 +1,20 @@
+/* 姫崎莉波：粉色取自她周边上的专属色（Part6、Part7）。珠针、针插、线轴、胸花、针脚都只属于这一页 */
+:root{--wall:#f5e4e3;--paint:#f5e4e3;--floor:#e3c1c6;--plank:#fffaf8;--under:#cf9dab;--ink:#33222a;--ink2:#614752;--ink3:#80636f;--rule:#c79aa8;--accent:#b0395f;--gold:#a5345a;--tempo:1.4s}
+.prop svg *{vector-effect:none}
+/* 碰到胸花：整块都能碰，不画按钮的样子 */
+#wall button.rosette{cursor:default}
+.rosette .drop{transform-box:view-box;transform-origin:60px 56px}
+.pin,.needle{will-change:auto}
+.pin i{display:block;width:100%;height:100%}
+.seam path,.lead path{fill:none;stroke:#b13a60;stroke-width:3;stroke-linecap:round}
+.lead path{stroke-width:2.4}
+.seam .new{animation:stitch .1s linear}
+@keyframes stitch{from{opacity:.35}}
+.needle,.lead,.kept{opacity:0;transition:opacity var(--t-ack)}
+.sewing .needle,.sewing .lead{opacity:1}
+.kept{opacity:1}
+.sewing .kept{opacity:0}
+/* 清单：每行的分隔线是一行针脚；记号是签名末尾一笔连出来的心 */
+.r{border-top:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='4'%3E%3Cpath d='M2 2H12' stroke='%23c4708b' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") 0 0/18px 4px repeat-x}
+.box svg{left:-1px;top:-5px;width:26px;height:29px}
+input:checked+.box{border-color:transparent}

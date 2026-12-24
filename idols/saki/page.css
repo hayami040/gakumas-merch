@@ -1,0 +1,5 @@
+/* 花海咲季：颜色取自她周边上的专属色（Part6 头巾、海报的红和粉）。门框、铅笔线都只属于这一页 */
+:root{--wall:#ead6d1;--paint:#f7ebe7;--floor:#d9beb6;--plank:#fffdfb;--under:#c9a49b;--ink:#2e1f22;--ink2:#5c4549;--ink3:#7d6468;--rule:#b9a2a2;--accent:#b81f36;--gold:#b81f36;--tempo:1s}
+.pencil .ln{transform-box:fill-box;transform-origin:100% 50%}   /* 她是左撇子：从右往左画，所以从右端长出来 */
+/* 清单的记号：她的红铅笔打的勾，比方框略大；动作用底座默认的 */
+.box svg{left:0;top:-4px;width:24px;height:24px}

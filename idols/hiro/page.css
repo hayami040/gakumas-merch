@@ -1,0 +1,15 @@
+/* 篠澤広：颜色取自她周边上的专属蓝绿（Part6、Part7 的方巾和旗）。植物、分两笔的勾都只属于这一页 */
+:root{--wall:#c2dee0;--paint:#e2f0f0;--floor:#b4d2d3;--plank:#fbfdfd;--under:#96b9bc;--ink:#1f3336;--ink2:#465c60;--ink3:#5d7276;--rule:#94aaad;--accent:#0f8ba0;--gold:#a8751c;--tempo:1.4s}
+/* 祝花：黑铁花架上的一盆观叶植物，盆上系着应援丝带 */
+#wall button.plant{cursor:default;pointer-events:none}      /* 整个长方形不接鼠标，只有盆、架子、叶子接 */
+.plant .hit path{pointer-events:all}
+.plant .hit-stem{stroke:#000;stroke-width:26;stroke-opacity:0}
+.plant g{transform-box:view-box}
+/* 清单的记号：手写的一个勾，第一笔写到拐角，歇一口气（--gasp），再把第二笔写完 */
+.box svg{left:-3px;top:-10px;width:34px;height:34px;transform:none;overflow:visible}
+.box path{stroke-dasharray:1 1.2;stroke-dashoffset:1.1}
+.box svg,.box path{transition:opacity .12s,stroke-dashoffset 0s .12s}
+input:checked+.box svg{opacity:1;transition:none}
+input:checked+.box path{stroke-dashoffset:0;transition:stroke-dashoffset .18s cubic-bezier(.4,0,.5,1)}
+input:checked+.box path+path{transition:stroke-dashoffset .32s cubic-bezier(.3,.45,.4,1) calc(.18s + var(--gasp,.45s))}
+input:checked+.box{border-color:var(--gold)}

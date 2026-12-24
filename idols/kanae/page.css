@@ -1,0 +1,10 @@
+/* 氷渡香名江：绿取自她的法被和小包，橙取自法被的领子。墙上的格子是法被的格子放大 */
+:root{--wall:#dcece3;--paint:#e3f0e9;--floor:#c6dfd3;--plank:#fff;--under:#8fb9a7;--ink:#20302a;--ink2:#465a52;--ink3:#66796f;--rule:#9ab0a6;--accent:#1b7558;--gold:#12805f;--tempo:1.2s}
+.duster svg{transform-origin:50% 2.500%}
+.hanger svg{overflow:visible;transform-origin:50% 33.333%}
+.card>i,.card>b{position:absolute;left:0;display:block}
+.card>i{top:14%;width:100%;height:83%}
+.card>b{top:0;left:18.500%;width:63%;height:24.500%}
+/* 清单的记号：一件小法被，默认的盖章动作 */
+.box svg{left:-2px;top:0;width:26px;height:22px}
+input:checked+.box{border-color:transparent}

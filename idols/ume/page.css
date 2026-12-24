@@ -1,0 +1,4 @@
+/* 花海佑芽：颜色取自她在一番くじ Part6、Part7 周边上的珊瑚橙，墙调到很浅 */
+:root{--wall:#f3cfbf;--paint:#fbe3d8;--floor:#edbda8;--plank:#fffbf8;--under:#d18a72;--ink:#33231f;--ink2:#684b43;--ink3:#80645b;--rule:#c9aaa0;--accent:#c4432a;--gold:#cd4a28;--tempo:.9s}
+/* 清单的记号：签名外圈的那朵梅花，比方框大一圈，像盖上去的 */
+.box svg{left:-5px;top:-5px;width:32px;height:32px}

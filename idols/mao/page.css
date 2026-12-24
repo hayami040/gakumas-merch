@@ -1,0 +1,7 @@
+/* 有村麻央：颜色取自她周边上的专属紫（Part6、Part7 和大运动会那几件，#7B2A83 一系）。小桌、咖啡、蛋糕、王冠记号都只属于这一页 */
+:root{--wall:#ddd0df;--paint:#f1e9f2;--floor:#cfbdd3;--plank:#fdfbfd;--under:#b69fbc;--ink:#2b2030;--ink2:#56485b;--ink3:#74667a;--rule:#a798ac;--accent:#8a2c92;--gold:#a8751c;--tempo:1.3s}
+.cake{opacity:0}
+.cup .c{transform-box:fill-box}
+/* 清单的记号：签名里的那顶小王冠 */
+.box svg{left:-4px;top:-6px;width:32px;height:30px;transform-origin:50% 60%}
+input:checked+.box{border-color:transparent}

@@ -1,0 +1,18 @@
+/* 紫雲清夏：颜色取自她周边上的专属绿（一番くじ Part6、Part7 的绿），签名和记号用她头发的橙 */
+:root{--wall:#d9e6bd;--paint:#edf4dc;--floor:#cddcae;--plank:#fdfefa;--under:#b3c98c;--ink:#262b1d;--ink2:#4d5540;--ink3:#6c745e;--rule:#a3aa94;--accent:#4c7a16;--gold:#c2620e;--tempo:1.1s}
+/* 相册右页：前面一条口袋，相片插在里面 */
+#wall .stack{position:absolute;display:block}
+#wall .stack>svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.shot{position:absolute;transform-origin:50% 100%;will-change:translate,rotate}
+.shot svg{display:block;width:100%;height:100%;overflow:visible}
+.shot svg svg{width:46px;height:62px;overflow:hidden}   /* 取景框：上面那条和底座的 .prop svg 会把里面这层也撑成整张相纸大，这里定回来；主体拍近了，超出框的裁掉 */
+.album .shot{left:34.1%;bottom:6.4%;width:31.8%;height:68.8%}
+.album .shot.lilja{left:33.2%;width:33.6%;height:72%}
+.album:focus-visible{outline-offset:4px}
+/* 快门：只亮在商品外沿以外的一圈，预先画好，只切透明度 */
+.flash{opacity:0;border-style:solid;border-color:#fff;box-shadow:0 0 0 1px rgb(255 255 255/.7),0 0 20px 8px #fff}
+/* 飞的那张在不跟着墙缩放的一层上 */
+.fly{z-index:1;pointer-events:none}
+.fly .card{display:block;width:100%;height:100%;transform-origin:50% 100%}
+/* 清单的记号：签名里那个笑脸 */
+.box svg{left:1px;top:1px;width:20px;height:20px}

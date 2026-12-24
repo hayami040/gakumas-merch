@@ -1,0 +1,18 @@
+/* 藤田ことね：颜色取自她周边上的金黄（Part6、Part7）；墙放浅，让金色的周边跳出来。硬币、纸包只属于这一页 */
+:root{--wall:#fbeebf;--paint:#fdf4d3;--floor:#f0d48a;--plank:#fffdf7;--under:#dcb65f;--ink:#2d2413;--accent:#a8620c;--gold:#b06f0d;--tempo:1s}
+/* 前后：周边 → 飞着的硬币和纸包 → 小猪（硬币掉到它背后）→ 搁着的纸包、银色纸带。不靠 place 里的先后，那个先后留给键盘 */
+.coin,.packet{z-index:1}
+#wall .pig{z-index:2}
+.ohineri,.silver-rest{z-index:3}
+.prop .y,.prop .s{width:100%;height:100%}
+.ohineri{pointer-events:auto}
+.ohineri .c{position:absolute;left:66%;top:44%;width:56%;height:58%}
+.packet .c{position:absolute;inset:2%;opacity:0}
+.packet svg{position:relative}
+.packet .wl,.packet .wr{transform-box:fill-box}
+.packet .wl{transform-origin:100% 100%}
+.packet .wr{transform-origin:0 100%}
+/* 清单的记号：“有”是硬币，“想要”是おひねり，落下来带一点回弹 */
+.box svg{left:-3px;top:-3px;width:28px;height:28px;transform:translateY(-10px) scale(.9)}
+input:checked+.box{border-color:transparent}
+input:checked+.box svg{transition:opacity var(--t-snap),transform .26s cubic-bezier(.3,1.9,.5,1)}

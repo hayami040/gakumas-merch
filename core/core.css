@@ -1,0 +1,108 @@
+/* 共用底座的样式：墙面、走近、清单、底部挂件。14 页共用，只由指挥改。
+   每位偶像自己的颜色写在各自的 page.css 里（覆盖下面这些变量），专属细节的样式也写在那里。 */
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+:root{
+  --wall:#ccd5ea;      /* 墙外面一圈的底色（窗口比墙宽时露出来） */
+  --paint:#e6ebf7;     /* 墙面 */
+  --floor:#c3cce4;     /* 地面 */
+  --plank:#fbfcfe;     /* 架子面 */
+  --under:#aab7d3;     /* 架子的底边 */
+  --ink:#23283a;       /* 文字 */
+  --ink2:#4b526a;      /* 次要文字 */
+  --ink3:#6b7288;      /* 序号、未选中的按钮 */
+  --rule:#9aa1b4;      /* 清单的分隔线 */
+  --accent:#4f6cb0;    /* 焦点框 */
+  --gold:#a8751c;      /* 签名和清单记号的颜色 */
+  --tempo:1.5s;        /* 走近、退后的时长 */
+  --num:system-ui,"PingFang SC",sans-serif;      /* 成列的数字用系统字体：苹方的数字不等宽，tabular-nums 对它不起作用 */
+  /* 全站共用的时长和缓动：收走、应答、小件、大件、慢动作；应＝回应用户，掉和抛＝匀加速，挪＝从静止到静止 */
+  --t-snap:.08s;--t-ack:.16s;--t-small:.32s;--t-big:.64s;--t-slow:2.4s;
+  --e-ack:cubic-bezier(.2,.7,.2,1);--e-fall:cubic-bezier(.333,0,.667,.333);--e-rise:cubic-bezier(.333,.667,.667,1);--e-move:cubic-bezier(.3,0,.15,1);
+}
+body{font:14px/1.6 "PingFang SC","Hiragino Sans GB",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;height:100vh;overflow:hidden;background:var(--wall)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
+:lang(ja){font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2{text-wrap:balance}
+:lang(zh){text-autospace:normal;text-spacing-trim:trim-start;font-synthesis-style:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* 墙 */
+main{position:absolute;inset:0 0 88px;overflow:hidden;overflow:clip}   /* clip：键盘焦点走到画面外的周边时，浏览器不会自作主张把整个画面横着推走 */
+#wall{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform var(--tempo) cubic-bezier(.45,.05,.2,1)}
+#wall button{position:absolute;display:block}
+#wall :focus-visible{outline-width:calc(2px/var(--z,1));outline-offset:calc(2px/var(--z,1))}
+#wall .mf:focus-visible{outline:none}   /* 鼠标点进去的那一件：之后按 Escape 退后，不冒出键盘的焦点框 */
+#wall button>*{pointer-events:none}
+#wall img{display:block;width:100%;height:100%}
+.paint{position:absolute;background:var(--paint)}
+.floor{position:absolute;background:var(--floor)}
+.plank{position:absolute;background:var(--plank)}
+.under{position:absolute;background:var(--under)}
+.sign{position:absolute;color:var(--gold)}
+.sign svg{display:block;width:100%;height:100%}
+.prop{position:absolute;pointer-events:none}          /* 各人自己加的摆设，默认不挡鼠标 */
+.prop svg{display:block;width:100%;height:100%;overflow:visible}
+#wall button.prop{pointer-events:auto}                 /* 能点的摆设用 button */
+
+/* 悬停时的品名和尺寸 */
+#tag{position:absolute;padding:8px 12px;background:#fff;border-radius:4px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 16px rgb(35 40 58/.16);visibility:hidden}
+#tag b{font-weight:600;margin-right:12px}
+
+/* 清单 */
+#list{position:absolute;inset:0;overflow:auto;scroll-padding-top:80px;background:#fff;padding:32px 0 48px;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .4s,visibility 0s .4s}
+[data-view=list] #list{visibility:visible;opacity:1;pointer-events:auto;transition:opacity .4s}
+.boot #list{transition:none}   /* 一打开就是清单（在清单里换的人）：不演淡入，墙不闪出来 */
+.sheet{width:1184px;max-width:calc(100% - 64px);margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;align-items:start}
+#list section{border-top:.5px solid var(--ink);margin-bottom:24px;content-visibility:auto;scroll-margin-top:56px}   /* 清单上千行：屏幕外的节先不画，高度按行数预留 */
+/* 年份和月份：贴在清单顶上的一行，点了跳过去。正在看的那一年后面跟着它的月份 */
+#when{position:sticky;top:-32px;z-index:1;width:1184px;max-width:calc(100% - 64px);margin:-32px auto 16px;padding:32px 0 8px;display:flex;align-items:baseline;gap:4px;background:#fff;box-shadow:4px 0 #fff,-4px 0 #fff}   /* 左右各多盖 4 像素：下面滚过去的横线不会从边上漏出一个点 */
+#when button{height:32px;min-width:48px;padding:0 4px;color:var(--ink3);font-family:var(--num);font-variant-numeric:tabular-nums;text-align:left}
+#when button.m{min-width:40px;font-size:12px;text-align:center}
+#when button:hover{color:var(--ink)}
+#when [aria-current]{color:var(--ink);font-weight:600}
+.h{display:flex;gap:16px;padding:8px 0;font-weight:600}
+.h>:first-child{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h>:not(:first-child){white-space:nowrap;font-family:var(--num);font-variant-numeric:tabular-nums}
+.r{display:grid;grid-template-columns:72px minmax(0,1fr) 152px 48px 48px;column-gap:8px;align-items:center;height:72px;border-top:.5px solid var(--rule)}   /* 原来每行前面有序号；两栏改成按时间同步往下排以后，序号在一栏里是跳着的，去掉了 */
+.k{font-size:16px;min-width:0}
+.k .q{font-size:12px;color:var(--ink3);margin-left:8px}   /* 是不是她、有没有这一款还没认准的 */
+.k small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:12px;line-height:1.4;color:var(--ink3);overflow:hidden;overflow-wrap:anywhere;padding-right:8px}   /* 品名最多两行：一行放不下的多半正好切掉能分清各款的那半截 */
+.r.nos .k{grid-column:2/4}.r.nos .s{display:none}   /* 没有尺寸也没有价格的行：品名占到那一栏 */
+.s{color:var(--ink2);min-width:0;font-family:var(--num);font-variant-numeric:tabular-nums}
+.s .z{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-right:8px}   /* 尺寸最多两行，再长就截断 */
+.s small{display:block;font-size:12px;line-height:1.4;color:var(--ink3)}
+.pic{height:64px;width:64px;display:flex;align-items:center;justify-content:center}
+.pic img{max-width:64px;max-height:64px}
+#list label{display:flex;flex-direction:column;align-items:center;font-size:12px;gap:4px;line-height:1;cursor:pointer}
+#list label input{position:absolute;opacity:0;width:24px;height:24px;margin:0;cursor:pointer}
+.box{width:24px;height:24px;border:.5px solid var(--ink);border-radius:4px;position:relative}
+.box svg{position:absolute;color:var(--gold);left:2px;top:2px;width:18px;height:18px;opacity:0;transform:scale(1.25)}
+/* 记号默认像盖上去：很快、不回弹。位置、大小、出现的方式各人可以在 page.css 里改；取消时很快淡掉 */
+input:checked+.box svg{opacity:1;transform:none;transition:opacity var(--t-snap),transform var(--t-ack) var(--e-ack)}
+.box svg{transition:opacity .12s}
+input:focus-visible+.box{outline:2px solid var(--accent);outline-offset:2px}
+
+/* 底部：圆形挂件切换偶像，右边是墙面和清单 */
+nav{position:absolute;left:0;right:0;bottom:0;height:88px;padding:0 32px;display:flex;align-items:center;justify-content:space-between;background:#fff}
+.idols{display:flex;gap:8px;align-items:center}
+.idols a{display:block;width:44px;height:44px;border-radius:50%;opacity:.55}
+.idols a[aria-current]{opacity:1;width:56px;height:56px}
+.idols a:hover,.idols a:focus-visible{opacity:1}
+.idols a:active img{scale:.94}
+.idols img{transition:scale var(--t-snap)}
+.covered #wall{visibility:hidden}                    /* 清单盖满以后墙不用再画 */
+/* 全部收齐时落下来的银色纸带：一段亮一段暗的斜条是薄膜的反光，位置由底座带着走；留在架子边的那一条是画好的 */
+.silver-rest svg{display:block;width:100%;height:100%;overflow:visible}
+.idols img{width:100%;height:100%;display:block;pointer-events:none;transform-origin:50% -18%}   /* 挂点在圆片上方，晃的是图，接鼠标的是不动的外层 */
+/* 切换偶像：墙面交叉淡化，像全场的应援棒换了颜色；底部那一排单独成组，原地不动 */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.26s;animation-timing-function:ease}
+nav{view-transition-name:nav}
+::view-transition-old(nav),::view-transition-new(nav){animation-duration:.2s}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+.tools{display:flex;gap:24px}
+.tools button{height:32px;color:var(--ink3)}
+.tools [aria-pressed=true]{font-weight:600;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

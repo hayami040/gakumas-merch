@@ -1,0 +1,11 @@
+/* 倉本千奈：颜色取自她周边上的专属色（橙）。画纸、蜡笔、花形记号只属于这一页 */
+:root{--wall:#f3dac1;--paint:#fdf0e0;--floor:#ecc9a4;--plank:#fffaf3;--under:#d3a57c;--ink:#35241b;--ink2:#5e493c;--ink3:#7b6556;--rule:#c5b1a0;--accent:#c05a12;--gold:#c2621b;--tempo:1.3s}
+/* 画：按钮是不动的判定区，里面那张纸绕图钉转 */
+.sketch .leaf{position:absolute;inset:0;display:block}
+#wall .sketch svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sketch .tail{transform-box:view-box}
+.crayons svg{overflow:visible}
+/* 清单的记号：签名里的那朵小花。动作用底座默认的盖印 */
+.box svg{left:1px;top:1px;width:20px;height:20px}
+/* 墙纸：很淡的橙色格子，取自她 2024 年秋天那套官方周边（as206201、as206204）的底纹 */
+.paint{--g:rgb(240 172 100/.085);background:repeating-linear-gradient(90deg,var(--g) 0 calc(var(--cm)*4),transparent 0 calc(var(--cm)*8)),repeating-linear-gradient(var(--g) 0 calc(var(--cm)*4),transparent 0 calc(var(--cm)*8)),var(--paint)}

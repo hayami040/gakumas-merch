@@ -1,0 +1,9 @@
+/* 月村手毬：墙面取浅的青灰，架子和地面压成她周边上的深蓝，和美鈴页一片浅紫蓝的墙分得开 */
+:root{--wall:#d3dfe6;--paint:#e3ecf0;--floor:#1d4a78;--plank:#2b6098;--under:#163a60;--ink:#1c2a3a;--ink2:#465566;--ink3:#667585;--rule:#98a5b2;--accent:#1f63a3;--gold:#1f63a3;--tempo:1.1s}
+/* 一对刺猬：能点的是不动的外层，摆的、缩的都是里面的图。旁边那个同样形状的空位是给美鈴那只留的 */
+.hog img{transform-origin:50% 94%;transition:scale var(--t-snap)}
+.hog:active img{scale:.96}
+.hog[hidden]{display:none!important}
+.slot img{transform-origin:50% 94%}
+/* 脚边的体重秤 */
+.scales .needle{transform-origin:140px 60px}
