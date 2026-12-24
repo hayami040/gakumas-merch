@@ -64,7 +64,10 @@ function arrive() {
   a.addEventListener('blur', () => a.classList.remove('quiet'), {once: true}); a.focus({preventScroll: true});
 }
 // 从后退缓存里回来的，脚本不会重跑
-addEventListener('pageshow', e => { if (e.persisted) arrive() });
+// 等 pagereveal 再认是从谁那里回来的：Safari 发 pageshow 的时候，“从哪来”还是上一次的旧记录。不发 pagereveal 的浏览器，等 0.3 秒自己来
+let back = false; const land = () => { if (back) { back = false; arrive() } };
+addEventListener('pageshow', e => { if (e.persisted) { back = true; setTimeout(land, 300) } });
+addEventListener('pagereveal', land);
 
 const css = document.createElement('style');
 css.textContent = `@view-transition{navigation:auto}
