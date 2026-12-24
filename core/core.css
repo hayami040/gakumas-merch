@@ -21,7 +21,7 @@ html{-webkit-text-size-adjust:100%}
   --t-snap:.08s;--t-ack:.16s;--t-small:.32s;--t-big:.64s;--t-slow:2.4s;
   --e-ack:cubic-bezier(.2,.7,.2,1);--e-fall:cubic-bezier(.333,0,.667,.333);--e-rise:cubic-bezier(.333,.667,.667,1);--e-move:cubic-bezier(.3,0,.15,1);--e-door:cubic-bezier(.3,.1,.2,1);
 }
-body{font:14px/1.6 "PingFang SC","Hiragino Sans GB",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;height:100vh;overflow:hidden;background:var(--wall)}
+body{font:14px/1.6 "PingFang SC","Hiragino Sans GB",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;height:100vh;overflow:hidden;background:linear-gradient(var(--wall) calc(100% - 88px),var(--nav-floor,var(--floor)) 0)}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
 :lang(ja){font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -54,7 +54,7 @@ main{position:absolute;inset:0 0 88px;overflow:hidden;overflow:clip}   /* clip�
 /* 清单 */
 #list{position:absolute;inset:0;overflow:auto;scroll-padding-top:80px;background:#fff;padding:32px 0 48px;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .4s,visibility 0s .4s}
 [data-view=list] #list{visibility:visible;opacity:1;pointer-events:auto;transition:opacity .4s}
-.boot #list{transition:none}   /* 一打开就是清单（在清单里换的人）：不演淡入，墙不闪出来 */
+.boot #list,.boot nav{transition:none}   /* 一打开就是清单（在清单里换的人）：不演淡入，墙不闪出来 */
 .sheet{width:1184px;max-width:calc(100% - 64px);margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;align-items:start}
 #list section{border-top:.5px solid var(--ink);margin-bottom:24px;content-visibility:auto;contain-intrinsic-size:calc(38.4px + var(--n)*var(--row));scroll-margin-top:56px}   /* 清单上千行：屏幕外的节先不画，高度按行数预留 */
 /* 年份和月份：贴在清单顶上的一行，点了跳过去。正在看的那一年后面跟着它的月份 */
@@ -85,13 +85,20 @@ input:checked+.box svg{opacity:1;transform:none;transition:opacity var(--t-snap)
 .box svg{transition:opacity .12s}
 input:focus-visible+.box{outline:2px solid var(--accent);outline-offset:2px}
 
-/* 底部：圆形挂件切换偶像，右边是墙面和清单 */
-nav{position:absolute;left:0;right:0;bottom:0;height:88px;padding:0 32px;display:flex;align-items:center;justify-content:space-between;background:#fff}
-.idols{display:flex;gap:8px;align-items:center}
-.idols a{display:block;width:44px;height:44px;border-radius:50%;opacity:.55}
-.idols a[aria-current]{opacity:1;width:56px;height:56px}
-.idols a:hover,.idols a:focus-visible{opacity:1}
-.idols a:active img{scale:.94}
+/* 底部：圆形挂件切换偶像，右边是墙面和清单。看墙时底色接着这面墙的地面，一直铺到窗口底（--nav-floor、--nav-ink 由 core.js 的 ground 定）；看清单时是白的 */
+nav{position:absolute;left:0;right:0;bottom:0;height:88px;padding:0 32px;display:flex;align-items:center;justify-content:space-between;background:#fff;transition:background-color .4s}
+[data-view=wall] nav{--on:var(--nav-ink,var(--ink));background:var(--nav-floor,var(--floor))}
+nav :focus-visible{outline-color:var(--on,var(--accent))}
+.idols{display:flex;gap:12px;align-items:center}
+.idols a{display:block;width:40px;height:40px;border-radius:50%}
+/* 现在这一位：大一号，再加一圈线。圈用 box-shadow 画，焦点框才能在它外面另画一圈 */
+.idols a[aria-current]{width:56px;height:56px;box-shadow:0 0 0 2px var(--ring,#fff),0 0 0 4px var(--on,var(--ink))}
+[data-view=wall] .idols a[aria-current]{--ring:var(--nav-floor,var(--floor))}
+.idols a:focus-visible{outline-offset:4px}
+.idols a[aria-current]:focus-visible{outline-offset:6px}
+/* 停在哪一枚上，那一枚的图稍微放大；接鼠标的是不动的外层 */
+.idols a:not([aria-current]):hover img,.idols a:not([aria-current]):focus-visible img{scale:1.12}
+.idols a:active img,.idols a:not([aria-current]):active img{scale:.94}
 .idols img{transition:scale var(--t-snap)}
 .covered #wall{visibility:hidden}                    /* 清单盖满以后墙不用再画 */
 /* 全部收齐以后搭在架子边留下来的那一截银色纸带（落下来的那些画在一张画布上，见 core.js 的 finale） */
@@ -104,7 +111,8 @@ nav{position:absolute;left:0;right:0;bottom:0;height:88px;padding:0 32px;display
 ::view-transition-old(root){animation:none;mix-blend-mode:normal}
 ::view-transition-new(root){animation:root-in .26s ease both;mix-blend-mode:normal}
 nav{view-transition-name:nav}
-::view-transition-old(nav),::view-transition-new(nav){animation-duration:.2s}
+::view-transition-old(nav){animation:none;mix-blend-mode:normal}      /* 每面墙的地面色不一样，底部跟着墙面一起淡过去，用同一种淡法 */
+::view-transition-new(nav){animation:root-in .26s ease both;mix-blend-mode:normal}
 /* 从首页的教室走进来（core.js 贴上 door-in 这个种类才用）：教室盖在上面，朝她那件东西推过去，从那件东西那里化开一个洞，越开越大；
    她的墙在下面从同一个中心迎上来、站稳。一个动作：两层同一个中心、同一条曲线。洞的位置跟着教室一起放大，所以看着是从那件东西里走出来的。
    --door-r 最小是 1px，不写 0：半径是 0 时 Safari 的引擎把整层当成透明的，教室会先闪没再冒出来（home/door.js 里同样）。
@@ -121,13 +129,13 @@ nav{view-transition-name:nav}
 :active-view-transition-type(door-in)::view-transition-new(nav){animation:door-nav var(--t-big) linear both}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 .tools{display:flex;gap:24px}
-.tools button,.tools a{height:32px;color:var(--ink3)}
+.tools button,.tools a{height:32px;color:var(--on,var(--ink3));transition:color .4s}
 .tools a{display:flex;align-items:center;text-decoration:none;white-space:nowrap}
-.tools [aria-pressed=true]{font-weight:600;color:var(--ink)}
+.tools [aria-pressed=true]{font-weight:600;color:var(--on,var(--ink))}
 /* 窄窗口、手机：放不下一整排挂件时，只让挂件那一段横着滚，右边的“首页、墙面、清单”一直在。那一头还有挂件，边上就淡出一截 */
 @media (max-width:1000px){
   nav{padding:0 16px;gap:16px}
-  .idols{--l:0px;--r:0px;flex:1;min-width:0;height:88px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--l),#000 calc(100% - var(--r)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--l),#000 calc(100% - var(--r)),transparent)}
+  .idols{--l:0px;--r:0px;flex:1;min-width:0;height:88px;padding:0 8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--l),#000 calc(100% - var(--r)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--l),#000 calc(100% - var(--r)),transparent)}
   .idols[data-more-left]{--l:32px}
   .idols[data-more-right]{--r:32px}
   .idols a{flex:none}

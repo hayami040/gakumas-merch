@@ -8,6 +8,9 @@
 .turtle.step .legs{transform:rotate(-7deg)}
 .nap{position:absolute;inset:0;background:#6d7cad;mix-blend-mode:multiply;opacity:0;pointer-events:none;transition:opacity .6s}
 .asleep .nap{opacity:.55;transition:opacity 6s ease-in}
+/* 睡着时底部那一排和墙一起暗下去：它接着地面，不能剩它亮着。看清单时底部是白的，不跟着暗 */
+nav::before{content:"";position:absolute;inset:0;z-index:1;background:#6d7cad;mix-blend-mode:multiply;opacity:0;pointer-events:none;transition:opacity .6s}
+[data-view=wall].asleep nav::before{opacity:.55;transition:opacity 6s ease-in}
 /* 清单的记号：签名里的那只铃铛，勾上时晃着挂上去 */
 .box svg{left:-6px;top:-14px;width:36px;height:40px;opacity:0;transform:rotate(-24deg) scale(.6);transform-origin:50% 0}
 input:checked+.box{border-color:transparent}

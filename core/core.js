@@ -202,6 +202,15 @@ function mount(cfg) {
     setTimeout(() => kick(o, 60), up * 2);
   }
 
+  // 底部那一排的颜色：接着这面墙的地面。页面在整面墙上盖了一层正片叠底的光（美鈴的窗光），就用 G.ground('那层光的颜色') 告诉这里，跟着变
+  // 字用 --ink；地面太深、看不清（对比不到 4.5，手毬的深蓝），换成墙色 --paint
+  function ground(light) {
+    const s = document.documentElement.style, css = getComputedStyle(document.documentElement), o = new Option(), rgb = c => { o.style.color = c.trim(); return o.style.color.match(/[\d.]+/g).slice(0, 3).map(Number) };
+    const f = rgb(css.getPropertyValue('--floor')).map((v, i) => light ? Math.round(v * rgb(light)[i] / 255) : v);
+    const lum = c => c.reduce((a, v, i) => a + [.2126, .7152, .0722][i] * ((v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4), .05), a = lum(f), b = lum(rgb(css.getPropertyValue('--ink')));
+    s.setProperty('--nav-floor', `rgb(${f.join(' ')})`); s.setProperty('--nav-ink', Math.max(a, b) / Math.min(a, b) < 4.5 ? 'var(--paint)' : 'var(--ink)');
+  }
+
   // 排版：一厘米多少像素由窗口定，退后时整面墙正好放进窗口
   function layout() {
     u = Math.min(innerWidth / W, view.clientHeight / VIEW); ext = innerWidth / u;
@@ -210,7 +219,7 @@ function mount(cfg) {
       put(p, x, s.y, w, g.plankH); put(un, x, s.y + g.plankH, w, g.underH);
     });
     if (cfg.sign) put(sign, ...cfg.sign.box);
-    put(floor, -ext, FLOOR, ext * 3, g.floorH); put(paint, -ext, -H, ext * 3, H * 3);
+    put(floor, -ext, FLOOR, ext * 3, Math.max(g.floorH, view.clientHeight / u)); put(paint, -ext, -H, ext * 3, H * 3);
     if (G) { G.u = u; G.ext = ext }
     emit('layout', u);
     for (const o of pieces) if (o.im.naturalWidth) { const r = box(o); put(o.b, r.x, r.y, r.w, r.h) }
@@ -696,7 +705,7 @@ function mount(cfg) {
 
   G = {
     slug, data, cfg, q, calm, W, H, VIEW, SHELF, FLOOR, wall, view, pieces, u, ext, near, cx, zoom: 1, T, E, swing, from,
-    on, off, layer, overlay, put, box, at, tilt, push, kick, hop, wave, spring, play, seats, go, look, seen, back, set, idle, count, layout, visible,
+    on, off, layer, overlay, put, box, at, tilt, push, kick, hop, wave, spring, play, seats, go, look, seen, back, set, idle, count, layout, visible, ground,
     feted: () => [...feted],
     owed: () => queue.length,                              // 还有几个系列收齐了、等回到墙面补演（done 还没发）
     piece: k => pieces.find(o => o.k === k),
@@ -707,7 +716,7 @@ function mount(cfg) {
     charms, nudge,
   };
   window.Gakumas.page = G;                                // 调试和自测用：在控制台或截图脚本里用 Gakumas.page 拿到这一页的 G
-  if (cfg.setup) cfg.setup(G);
+  ground(); if (cfg.setup) cfg.setup(G);
 
   if (q.has('near')) { near = true; cx = +q.get('near') || 133 }
   body.classList.add('boot'); wall.style.transitionDuration = '0s'; set(q.get('v') || fromView || 'wall', true); layout();
@@ -735,7 +744,7 @@ const note = k => { try { return JSON.parse(sessionStorage.getItem(k)) } catch (
 const quietly = t => { for (const k of ['ready', 'finished', 'updateCallbackDone']) t[k] && t[k].catch(() => {}) };
 // 墙缩着的时候两边会露出来：现在画面里横贯整个窗口的几条（架子、地面、各页自己的横杆）是什么颜色、在多高，照样接出去
 function band() {
-  const css = getComputedStyle(document.documentElement), H = document.getElementById('view').clientHeight, rows = [`linear-gradient(${css.getPropertyValue('--wall')},${css.getPropertyValue('--wall')}) 0 ${H}px/100% 100% no-repeat`];
+  const css = getComputedStyle(document.documentElement), H = document.getElementById('view').clientHeight, rows = [`linear-gradient(${css.getPropertyValue('--nav-floor')},${css.getPropertyValue('--nav-floor')}) 0 ${H}px/100% 100% no-repeat`];
   if (document.body.dataset.view === 'list') return '#fff';
   const across = e => { const r = e.getBoundingClientRect(); return r.left <= 0 && r.right >= innerWidth - 1 && r.height > .5 && r.top < H && r.bottom > 0 && r };
   // 香名江的横杆、护墙板是画在 svg 里的，所以连 svg 里横贯的方块一起看
