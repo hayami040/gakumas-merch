@@ -1,0 +1,69 @@
+/* 首页：镜头再退后一步，看见所有人的墙。4 列 4 行，标题墙占开头两格，墙挨着墙。
+   每格里的排法和各位的页面退后时一样：整面墙正好放进格子，多出来的地方露出她自己的墙和地面。坐标都是厘米，--c 是一厘米多少像素。 */
+@font-face{font-family:title;src:url(fonts/title.ttf);font-display:block}      /* Noto Sans SC Black，只有标题那七个字；授权见 fonts/ofl.txt */
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+:root{--paint:#f4f3f0;--floor:#d8d5cf;--plank:#fff;--under:#bab6ae;--ink:#23232a}      /* 标题墙：14 面里没有的中性白 */
+body{container-type:inline-size;font:14px/1.6 "PingFang SC","Hiragino Sans GB",sans-serif;color:var(--ink);background:var(--floor);-webkit-font-smoothing:antialiased}
+:lang(ja){font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif}
+:lang(zh){text-autospace:normal;text-spacing-trim:trim-start;font-synthesis-style:none}
+a{color:inherit;text-decoration:none}
+ul{display:contents;list-style:none;padding:0}
+
+/* 一屏四行。窗口很宽很矮时两侧露出的墙最多到 50 厘米（图里只截了这么多），再矮就往下滚 */
+main{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:max(25dvh,160px,25cqw*.3943 + 22px)}
+header{grid-column:span 2}
+
+/* 一格：上面是墙，底下 22 像素接着地面写名字：四条加起来 88，正好是各位页面底部那一排的高度，所以格子里的墙和那一页的画面是同一个宽高比，走近时不变形 */
+.tile{--strip:22px;--h:(100cqh - var(--strip));--c:min(100cqw/250,var(--h)/138);--shelf:(var(--h)/2 + 43*var(--c));position:relative;display:block;width:100%;height:100%;container-type:size;overflow:hidden;overflow:clip;background:var(--floor);color:var(--ink)}
+.view{position:absolute;inset:0 0 22px;background:var(--paint);pointer-events:none}      /* 图比它高，接着往下露出地面，由整格来裁 */
+.view.zoom{overflow:hidden;overflow:clip}      /* 过渡的时候只要墙这一块 */
+/* 墙的两头各裁掉 1.25 厘米：燕的墙角正好从第 250 厘米画起，不裁会在两格之间露出一条灰线 */
+.shot{--k:min(100cqw/(var(--W) - 2.5),var(--h)/var(--V));position:absolute;left:calc(50cqw - .7*var(--W)*var(--k));top:calc(var(--shelf) - var(--own)*var(--k));translate:0 calc((var(--own) - var(--at))*var(--k));width:calc(1.4*var(--W)*var(--k));height:auto;max-width:none;transform-origin:50% 60%;transition:scale .5s cubic-bezier(.2,.7,.2,1),translate .32s cubic-bezier(.3,0,.15,1)}      /* top 是她自己页面里的位置，translate 把架子挪到和隔壁同一条线 */
+/* 名字在整条地面的正中；字的重心偏上，往下让 1 像素才显得居中 */
+.name{position:absolute;left:0;bottom:0;height:calc(100cqh - var(--shelf) - 22*var(--c));padding:2px max(12px,3.4cqw) 0;display:flex;align-items:center;font-size:clamp(14px,3.4cqw,18px);line-height:1;font-weight:600;white-space:nowrap}
+
+.skirt .name{width:100%;background:var(--floor);border-top:calc(.8*var(--c)) solid var(--under)}
+
+/* 标题墙：同一个比例尺，500×138 厘米 */
+header.tile{--c:min(100cqw/500,var(--h)/138)}
+#goods{pointer-events:auto}
+#goods>*{position:absolute}
+.floor,.plank,.under{left:0;right:0}
+.floor{top:calc(var(--shelf) + 22*var(--c));bottom:0;background:var(--floor)}
+.plank{top:calc(var(--shelf));height:calc(2*var(--c));background:var(--plank)}
+.under{top:calc(var(--shelf) + 2*var(--c));height:calc(.6*var(--c));background:var(--under)}
+h1{left:calc(50cqw - 238*var(--c));top:calc(var(--shelf) - 106.5*var(--c));font:900 calc(56*var(--c))/1 title,"PingFang SC","Hiragino Sans GB",sans-serif;letter-spacing:.012em;white-space:nowrap}
+h1 span{font-family:inherit}
+.it{left:calc(50cqw + (var(--x) - 250)*var(--c));top:calc(var(--shelf) + var(--y)*var(--c));height:calc(var(--cm)*var(--c))}
+.it img{display:block;height:100%;width:auto;max-width:none;pointer-events:none}
+.hang img{transform-origin:50% 0}
+.about{left:auto;right:0;padding:2px max(12px,1.7cqw) 0;font-size:clamp(14px,1.7cqw,18px);font-weight:400}
+
+/* 停上去或键盘走到：那面墙往前靠一点。只动格子里的画面，格子和名字不动 */
+@media (hover:hover){.wall a:hover .shot{scale:1.05}}
+.wall a:focus-visible .shot{scale:1.05}
+:focus-visible{outline:none}
+a.tile:focus-visible::after{content:"";position:absolute;inset:4px;border-radius:4px;outline:3px solid #23232a;box-shadow:inset 0 0 0 2px #fff}
+.about:focus-visible{text-decoration:underline;text-underline-offset:.25em;outline:2px solid var(--ink);outline-offset:-3px;border-radius:4px}
+@media (hover:hover){.about:hover{text-decoration:underline;text-underline-offset:.25em}}
+.quiet:focus-visible::after{display:none}      /* 用鼠标点进去再退回来：焦点回到那一格，不冒出键盘的焦点框 */
+.quiet:focus-visible .shot{scale:none}
+
+/* 按下去先收回放大，过渡时架子也回到她自己页面里的高度：格子和那一页叠在一起时大小、位置都一样，不出重影。过渡完再慢慢对齐回去 */
+.wall a:active .shot{scale:none;transition-duration:.08s}
+.view.zoom .shot{scale:none!important;translate:none;transition:none}
+
+/* 竖着的屏：两列，往下滚 */
+@media (max-aspect-ratio:5/4),(max-width:560px){main{grid-auto-rows:calc(50cqw*.552 + 22px)}main{grid-template-columns:repeat(2,1fr)}}
+
+/* 走近、退后：那面墙单独成一组，从格子长到整个窗口（反过来就缩回去）。另一半在 core.css */
+@view-transition{navigation:auto}
+/* 整页的叠化：旧的不动，新的盖上来。浏览器默认是两边相加，差一拍就会亮一下 */
+@keyframes root-in{from{opacity:0}}
+::view-transition-old(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){animation:root-in .26s ease both;mix-blend-mode:normal}
+::view-transition-group(wall-zoom){animation-duration:.5s;animation-timing-function:cubic-bezier(.45,.05,.2,1)}
+::view-transition-old(wall-zoom),::view-transition-new(wall-zoom){height:100%;object-fit:cover}
+@media (max-aspect-ratio:5/4){::view-transition-new(wall-zoom){object-fit:contain}}      /* 竖屏：那一页的画面是竖的、格子是横的，都按宽度对齐，墙才不会一大一小叠在一起 */
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}*{transition:none!important}.wall a .shot{scale:none!important}}

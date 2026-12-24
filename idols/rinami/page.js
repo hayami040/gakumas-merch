@@ -151,7 +151,8 @@ Gakumas.mount({
     let due = 0;
     const settleTails = () => { clearTimeout(due); due = 0; while (tails.length < want()) addTail(); hung() };
     function drip() {
-      due = 0; const t = tails.length < want() || q.has('drop') && tails.length < 5 ? addTail() : null; if (!t) return;
+      due = 0; if (!G.visible()) return;                   // 被清单盖着：回到墙面再垂，不在看不见的时候演完
+      const t = tails.length < want() || q.has('drop') && tails.length < 5 ? addTail() : null; if (!t) return;
       G.play(t.drop, [{transform: 'scaleY(0)'}, {transform: 'scaleY(1)'}], {ms: 300, ease: G.E.fall, cut: 'rush', done: () => { t.drop.style.transform = ''; hung(); flick(38); sway.hit(14); if (tails.length < want()) due = setTimeout(drip, 260) }});
     }
     let wait = 0;

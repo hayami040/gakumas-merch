@@ -71,7 +71,7 @@ Gakumas.mount({
       return Object.assign(add(g, `M${r} .5C${r - 26} ${b1} ${l + 30} ${b2} ${l} 0`, `fill:none;stroke:${ink};stroke-width:${2.2 + n * 7 % 5 / 5};stroke-linecap:round;opacity:.92`, 'ln'), {r, l, y});
     }
     // 笔数＝3＋收齐的系列数。在别人页面上凑齐的，一打开就已经算在 G.feted() 里、1.8 秒后才补发 done：所以另记“已经描过几个系列”，先只画描过的，欠的那几笔等 done 再当面描
-    const seen = Math.min(G.feted().length, G.store.get('strokes', G.feted().length)), base = G.q.has('strokes') ? +G.q.get('strokes') - seen : 3;
+    const seen = Math.min(G.feted().length, G.store.get('strokes', G.feted().length - G.owed())), base = G.q.has('strokes') ? +G.q.get('strokes') - seen : 3;
     const goal = () => Math.min(MOST, base + G.feted().length);
     while (drawn < Math.min(MOST, base + seen)) stroke();
 

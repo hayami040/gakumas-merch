@@ -12,8 +12,17 @@ const KINDS = [['have', '有', 1], ['want', '想要', 2]];
 const T = {snap: 80, ack: 160, small: 320, big: 640, cam: 1500, slow: 2400};
 const E = {ack: 'cubic-bezier(.2,.7,.2,1)', fall: 'cubic-bezier(.333,0,.667,.333)', rise: 'cubic-bezier(.333,.667,.667,1)', move: 'cubic-bezier(.3,0,.15,1)', cam: 'cubic-bezier(.45,.05,.2,1)'};
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-const read = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v) } catch (e) { return d } };
-const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} };
+// 首页会在鼠标停住时把那一页先在后台打开（预渲染），脚本真的会跑。人还没进来就写记录，等于没去过也算去过：
+// 这时写的先放在 held 里，读也先看这里；真的点进来了再一次写进浏览器，没点就什么都不留
+const held = new Map();
+const save = (k, s) => { try { localStorage.setItem(k, s) } catch (e) {} };
+const read = (k, d) => { try { const v = held.has(k) ? held.get(k) : localStorage.getItem(k); return v == null ? d : JSON.parse(v) } catch (e) { return d } };
+const write = (k, v) => { const s = JSON.stringify(v); if (document.prerendering) held.set(k, s); else { held.delete(k); save(k, s) } };
+document.addEventListener('prerenderingchange', () => { held.forEach((s, k) => save(k, s)); held.clear() });
+// 首页是本页往上两层的那个目录（site/index.html）
+const HOME = new URL('../../', location.href).pathname;
+const isHome = e => { try { const p = new URL(e.url); return p.origin === location.origin && p.pathname.replace(/index\.html$/, '') === HOME } catch (_) { return false } };      // e 是浏览器给的一条访问记录；没有记录、别的网站都算不是
+const cameFrom = () => window.navigation && navigation.activation && navigation.activation.from;      // 刚才是从哪一页过来的（浏览器记的）
 const CHECK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 function mount(cfg) {
@@ -33,7 +42,7 @@ function mount(cfg) {
   body.insertAdjacentHTML('afterbegin',
     `<h1 class="vh" lang="ja">${esc(data.name)}</h1>` +
     '<main id="view"><div id="wall"></div><div id="tag"></div><div id="list"><div id="when" hidden></div><div class="sheet"><div id="l"></div><div id="r"></div></div></div></main>' +
-    '<nav><div class="idols"></div><div class="tools"><button id="back" hidden>退后</button><button id="bw" aria-pressed="true">墙面</button><button id="bl" aria-pressed="false">清单</button></div></nav>');
+    '<nav><div class="idols"></div><div class="tools"><button id="back" hidden>退后</button><a href="../../index.html">首页</a><button id="bw" aria-pressed="true">墙面</button><button id="bl" aria-pressed="false">清单</button></div></nav>');
   const $ = i => document.getElementById(i), wall = $('wall'), tag = $('tag'), view = $('view');
   const tempo = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tempo')) || 1.5;   // 走近、退后的秒数，各页在 page.css 里定
   const visible = () => body.dataset.view === 'wall' && !document.hidden;                                     // 墙看得见：没被清单盖住，页面也在前台
@@ -124,8 +133,8 @@ function mount(cfg) {
   // 弹簧：挂件带阻尼地摆，中途再碰到就从当前角度和速度接着摆；邻近的轻轻跟着动。各页自己的摆设用 G.spring 接进同一个循环
   let raf = 0, last = 0;
   const springs = [];
-  function start() { if (!raf && !body.classList.contains('covered')) { last = performance.now(); raf = requestAnimationFrame(tick) } }
   const hidden = () => body.classList.contains('covered');                                                     // 墙被清单盖住的时候不收力：各页自己排的定时到点了也推不动，回来不会接着晃
+  function start() { if (!raf && !hidden()) { last = performance.now(); raf = requestAnimationFrame(tick) } }
   function push(o, dir) {                                  // 推一件挂件，同一段架子上邻近的跟着动。邻近按从左到右数（不按 place 里写的先后）；隔得比平常远一倍半以上的不带，分堆挂的时候别的堆不会跟着动
     if (calm || !o || hidden()) return;
     const mid = e => { const b = box(e); return b.x + b.w / 2 };
@@ -138,7 +147,7 @@ function mount(cfg) {
   function kick(o, v) { if (calm || !o || hidden()) return; o.v += v; start() }                               // 只推一件：立着的绕底边晃，贴墙的绕上沿晃
   const drawSpring = s => s.apply ? s.apply(s.a, s) : (s.el.style.transform = s.a ? `rotate(${s.a.toFixed(3)}deg)` : '');
   function spring(el, o = {}) {                            // 返回 {a, v, hit(速度), to(目标或函数), set(角度)}；默认把数值当角度转 el，也可以给 apply(数值) 自己用
-    const s = {el, a: o.a || 0, v: 0, k: o.k || (o.cm ? 436 / o.cm : 38), c: o.c == null ? 1.5 : o.c, goal: o.to || 0, min: o.min, max: o.max, apply: o.apply, g0: 0};
+    const s = {el, a: o.a || 0, v: 0, k: o.k || 38, c: o.c == null ? 1.5 : o.c, goal: o.to || 0, min: o.min, max: o.max, apply: o.apply, g0: 0};
     if (el && o.at) el.style.transformOrigin = o.at;
     s.hit = v => { if (!calm && !hidden()) { s.v += v; start() } return s };
     s.to = t => { s.goal = t; if (calm) { s.a = typeof t === 'function' ? t() : t; s.v = 0; drawSpring(s) } else start(); return s };
@@ -151,7 +160,7 @@ function mount(cfg) {
   }
   const STEP = 1 / 240;                                    // 固定小步：掉帧时不会算飞，60 和 120 赫兹的屏幕手感一致
   function tick(t) {
-    if (body.classList.contains('covered')) { raf = 0; return }
+    if (hidden()) { raf = 0; return }
     const span = Math.min(.064, (t - last) / 1000), n = Math.max(1, Math.round(span / STEP)), dt = span / n; last = t; let live = false;
     for (const e of pieces) if (e.a || e.v) {
       const kk = stiff(e), c = e.hang ? swing.c : swing.c * 5;
@@ -265,6 +274,7 @@ function mount(cfg) {
     const o = pieces.find(e => e.k === lastKey), nod = swing.nod == null ? [4, 3] : swing.nod; if (!o || o.quiet) return;         // 别人的周边（摆设）和标了 quiet 的不点头
     const amp = o.hang ? nod[0] : o.stand ? nod[1] : 0; if (amp) kick(o, amp / reach(stiff(o), o.hang ? swing.c : swing.c * 5));
   });
+  const hopSec = old => Math.min(1, .5 + .5 * Math.abs(cx - old) / 100);      // 已经走近时从第 old 厘米挪到现在的 cx 用几秒
   function go(k, opt = {}) {                               // opt.level 为真时镜头不竖着跟，只停在主架子那一带
     const o = pieces.find(e => e.k === k); if (!o) return;
     const r = box(o), was = near, old = cx, again = was && lastKey === k && !opt.pt && aim && r.h * nearScale() > view.clientHeight - PAD * 2;
@@ -273,13 +283,13 @@ function mount(cfg) {
       const vh = view.clientHeight, pc = nearScale(), half = (vh / 2 - PAD) / pc, now = aim.frac === .5 ? aim.cm : r.y + half, end = r.y + r.h - half;
       aim = {cm: now >= end - .5 ? r.y + half : Math.min(end, now + vh * .6 / pc), frac: .5, px: 0};
     } else aim = opt.level ? null : frame(r, opt.pt);
-    const sec = was && body.dataset.view === 'wall' ? Math.min(1, .5 + .5 * Math.abs(cx - old) / 100) : tempo;
+    const sec = was && body.dataset.view === 'wall' ? hopSec(old) : tempo;
     set('wall', true); camera(sec, 'near');
     emit('near', {key: k, piece: o, cx});
   }
   function look(x, y) {                                    // 走到墙的第 x 厘米跟前（给各页自己的摆设用）；给了 y 就竖着对准第 y 厘米，不给就是主架子那一带
     const was = near, old = cx; cx = Math.max(0, Math.min(W, x)); near = true; lastKey = null; aim = y == null ? null : {cm: y, frac: .5, px: 0};
-    const sec = was && body.dataset.view === 'wall' ? Math.min(1, .5 + .5 * Math.abs(cx - old) / 100) : tempo;
+    const sec = was && body.dataset.view === 'wall' ? hopSec(old) : tempo;
     set('wall', true); camera(sec, 'near');
     emit('near', {key: null, piece: null, cx});
   }
@@ -294,7 +304,7 @@ function mount(cfg) {
     if (r.left >= v.left && r.right <= v.right && r.top >= v.top && r.bottom <= v.bottom) return;
     const a = cmAt(r.left, r.top), c = cmAt(r.right, r.bottom), bx = {x: a.x, y: a.y, w: c.x - a.x, h: c.y - a.y}, old = cx;
     cx = Math.max(0, Math.min(W, centerOf(bx))); lastKey = null; aim = frame(bx);
-    camera(Math.min(1, .5 + .5 * Math.abs(cx - old) / 100), 'near'); emit('near', {key: null, piece: null, cx, el});
+    camera(hopSec(old), 'near'); emit('near', {key: null, piece: null, cx, el});
   });
   // 等一件摆设真的在画面里、镜头也站定了再做 fn：键盘走到画面外的摆设时，动作不会在看不见的地方演完
   const seen = (el, fn) => {
@@ -308,7 +318,7 @@ function mount(cfg) {
   function back() { if (!near) return; near = false; aim = null; camera(tempo, 'far'); emit('far', {key: lastKey, piece: pieces.find(e => e.k === lastKey) || null}) }
   let coverT;
   function set(v, quiet) {
-    const was = body.dataset.view;
+    const was = body.dataset.view; if (v === 'list') buildList();
     body.dataset.view = v; $('bw').setAttribute('aria-pressed', v === 'wall'); $('bl').setAttribute('aria-pressed', v === 'list');
     tag.style.visibility = 'hidden'; wall.inert = v === 'list'; apply();
     clearTimeout(coverT);
@@ -390,10 +400,22 @@ function mount(cfg) {
   // 上面一条年份和月份（清单长了才有）：点哪个月就跳到那个月，滚到哪里它跟着标到哪里。
   const marks = read(MARKS, {});
   const mine = data.items.filter(i => !i.guest);
+  const rowsBy = {}; for (const i of mine) (rowsBy[i.g] = rowsBy[i.g] || []).push(i);      // 每个系列有哪几件
   const count = () => { let have = 0, want = 0; for (const i of mine) { const m = marks[i.id] || 0; have += m & 1; want += m >> 1 & 1 } return {have, want, total: mine.length} };
   const firstPiece = id => (pieces.find(o => o.it.id === id) || {}).k;
   const ymOf = gr => gr.ym || (((gr.date || '').match(/(\d{4})年(\d{1,2})?/) || []).slice(1, 3).filter(Boolean).map((x, i) => i ? x.padStart(2, '0') : x).join('-'));
-  function buildList() {
+  // 第一次要看的时候才建：一千多行是三万多个元素，占整页的 99%，一打开墙面就建等于先白等它。
+  // 墙面站定以后趁浏览器空着，一节一节先建在藏着的 #list 里，所以多半点开就有；没建完就点了“清单”，剩下的当场补完。
+  // 节和行的先后、cfg.mark 叫的次序不能变：燕的圈按次序换角度和编号
+  let making = null, listed = false; const oneCol = matchMedia('(max-width:1000px)');
+  const whenFree = window.requestIdleCallback ? f => requestIdleCallback(f) : f => setTimeout(() => { const t = performance.now(); f({timeRemaining: () => 8 - (performance.now() - t)}) }, 60);      // 没有这个功能的浏览器：每 60 毫秒建 4 毫秒
+  function buildList(free) {                               // free：浏览器说现在还能空多久；不给就当场建完
+    if (listed) return;
+    making = making || listMaker();
+    do if (making.next().done) { listed = true; return } while (!free || free.timeRemaining() > 4);
+    whenFree(buildList);
+  }
+  function* listMaker() {                                  // 每建好一节停一下
     const ck = (id, [kind, label, bit]) => `<label><input type="checkbox" data-id="${esc(id)}" data-kind="${kind}"${(marks[id] || 0) & bit ? ' checked' : ''}><span class="box">${cfg.mark ? cfg.mark(kind) : CHECK}</span>${label}</label>`;
     const row = i => {
       const k = firstPiece(i.id), im = i.img ? `<img src="${esc(i.img)}" alt="" loading="lazy" decoding="async">` : '';
@@ -402,18 +424,21 @@ function mount(cfg) {
         `<span class="k">${esc(i.kind)}${i.q ? '<span class="q">待核</span>' : ''}${i.name ? `<small lang="ja">${esc(i.name)}</small>` : ''}</span>` +
         `<span class="s"><span class="z">${esc(i.size || '')}</span>${i.price ? `<small>${esc(i.price)}</small>` : ''}</span>${KINDS.map(c => ck(i.id, c)).join('')}</div>`;
     };
-    const rowsBy = {}; for (const i of mine) (rowsBy[i.g] = rowsBy[i.g] || []).push(i);
     const groups = data.groups.map(gr => ({gr, rows: rowsBy[gr.id] || [], ym: ymOf(gr)})).filter(s => s.rows.length);
     const tall = s => 63 + s.rows.length * 72;             // 一节占的高：标题和节与节之间的空 63，每行 72。和 core.css 里的数一致
     // 屏幕外的节先不画，高度照 contain-intrinsic-size 预留：必须和画出来的一样高（标题 38.4＝行高 22.4＋上下各 8，每行 72；顶上的线另算），差零点几像素，跳到几十节以外就偏出二十多像素
-    const sec = s => `<section data-g="${esc(s.gr.id)}" data-ym="${s.ym}" style="contain-intrinsic-size:auto ${(38.4 + s.rows.length * 72).toFixed(1)}px"><div class="h"><span lang="ja">${esc(s.gr.title)}</span>${s.gr.note ? `<span>${esc(s.gr.note)}</span>` : ''}<span>${esc(s.gr.date || '')}</span></div>${s.rows.map(row).join('')}</section>`;
-    const cols = [[], []], high = [0, 0];
-    for (const s of groups) { const c = high[0] <= high[1] ? 0 : 1; cols[c].push(sec(s)); high[c] += tall(s) }
-    $('l').innerHTML = cols[0].join(''); $('r').innerHTML = cols[1].join('');
+    const sec = s => `<section data-g="${esc(s.gr.id)}" data-ym="${s.ym}" style="--n:${s.rows.length}"><div class="h"><span lang="ja">${esc(s.gr.title)}</span>${s.gr.note ? `<span>${esc(s.gr.note)}</span>` : ''}<span>${esc(s.gr.date || '')}</span></div>${s.rows.map(row).join('')}</section>`;
+    const cols = [$('l'), $('r')]; let high = [0, 0];
+    const side = s => { const c = oneCol.matches || high[0] <= high[1] ? 0 : 1; high[c] += tall(s); return cols[c] };      // 窄窗口只有一栏：全放左边，从新到旧一路往下
+    for (const s of groups) { side(s).insertAdjacentHTML('beforeend', sec(s)); yield }
+    oneCol.addEventListener('change', () => {                // 窗口拉宽、拉窄：同一批节重新分到两栏或一栏，勾选不变
+      const by = new Map([...cols[0].children, ...cols[1].children].map(e => [e.dataset.g, e])); high = [0, 0];
+      for (const s of groups) side(s).append(by.get(s.gr.id));
+    });
     buildWhen(groups);
   }
   // 年份和月份：一行。年份都在；正在看的那一年后面跟着它有东西的月份
-  let whenT = 0, pinned = false, when = null;               // pinned：刚点了某个月，滚到头了标题也上不到顶的时候，仍然标着点的那个月，直到自己再滚
+  let whenT = 0, pinned = false, when = null;               // when：清单建好才有。pinned：刚点了某个月，滚到头了标题也上不到顶的时候，仍然标着点的那个月，直到自己再滚
   function buildWhen(groups) {
     const bar = $('when'), list = $('list'), yms = [...new Set(groups.map(s => s.ym).filter(Boolean))].sort().reverse(), years = [...new Set(yms.map(y => y.slice(0, 4)))];
     if (mine.length < 60 || years.length < 1) { bar.hidden = true; return }
@@ -452,7 +477,6 @@ function mount(cfg) {
     list.addEventListener('scroll', () => { if (!whenT && !pinned) whenT = requestAnimationFrame(spy) }, {passive: true});
     draw(yms[0]);
   }
-  buildList();
   $('list').onclick = e => {                               // 在清单里点小图：去墙上看这一件。焦点也落到那一件上，接着按 Tab 是它后面的那件，不会跳到底部
     const b = e.target.closest('[data-go]'); if (!b) return;
     go(b.dataset.go); const o = pieces.find(x => x.k === b.dataset.go);
@@ -464,14 +488,18 @@ function mount(cfg) {
   });
 
   // 收齐一个系列：每个系列只庆祝一次（取消再勾不重演；第一次打开时已经齐的直接算庆祝过）
-  const rowsOf = gid => mine.filter(i => i.g === gid), full = gid => { const r = rowsOf(gid); return r.length > 1 && r.every(i => (marks[i.id] || 0) & 1) };
+  const rowsOf = gid => rowsBy[gid] || [], full = gid => { const r = rowsOf(gid); return r.length > 1 && r.every(i => (marks[i.id] || 0) & 1) };
   const came = read(`gakumas-${slug}-feted`, null);        // 这一页以前来过没有。第一次来：已经齐的算庆祝过，并且当场记下来，这样以后在别人页面上凑齐的才认得出是新的
   const feted = new Set(came || data.groups.map(x => x.id).filter(full));
   if (!came) write(`gakumas-${slug}-feted`, [...feted]);
   const OWED = `gakumas-${slug}-owed`;
   const queue = (read(OWED, null) || []).filter(id => data.groups.some(gr => gr.id === id));      // 收齐了、还没回到墙面演的系列。存在浏览器里：在清单里收齐、没回墙面就走了的，下次打开接着补
-  for (const gr of data.groups) if (full(gr.id) && !feted.has(gr.id)) { feted.add(gr.id); queue.push(gr.id) }      // 共有的款是在别人的页面上勾的：这里没庆祝过，下次看到这面墙时补上
-  if (queue.length) { write(`gakumas-${slug}-feted`, [...feted]); write(OWED, queue) }
+  const owe = () => {                                      // 共有的款是在别人的页面上勾的，凑齐了、这里还没庆祝过：记下来，下次看到这面墙时补上。返回这次有没有新的
+    const n = queue.length; for (const gr of data.groups) if (full(gr.id) && !feted.has(gr.id)) { feted.add(gr.id); queue.push(gr.id) }
+    if (queue.length === n) return false;
+    write(`gakumas-${slug}-feted`, [...feted]); write(OWED, queue); return true;
+  };
+  owe();
   $('list').onchange = e => {
     const t = e.target, id = t.dataset.id, c = KINDS.find(k => k[0] === t.dataset.kind); if (!id || !c) return;
     const all = read(MARKS, {}), m = t.checked ? (all[id] || 0) | c[2] : (all[id] || 0) & ~c[2];
@@ -493,6 +521,7 @@ function mount(cfg) {
     }
   };
   // 记号在别处改了（另一个标签页；或者用浏览器的“后退”回到这一页，浏览器拿出来的是旧页面）：照浏览器里记的重新对一遍
+  // 清单还没建（或者那一节还没建到）时找不到方框，就只改 marks、不发 mark：各页听 mark 时直接用方框，没有会报错；以后建到那一节，用的就是改过的 marks
   function sync() {
     const all = read(MARKS, {}); let hit = false;
     for (const i of mine) {
@@ -503,9 +532,7 @@ function mount(cfg) {
         t.checked = !!(m & c[2]); emit('mark', {id: i.id, item: i, kind: c[0], on: t.checked, input: t, box: t.nextElementSibling, count: count(), sync: true});
       }
     }
-    if (!hit) return;
-    let owe = false; for (const gr of data.groups) if (full(gr.id) && !feted.has(gr.id)) { feted.add(gr.id); queue.push(gr.id); owe = true }
-    if (owe) { write(`gakumas-${slug}-feted`, [...feted]); write(OWED, queue); clearTimeout(lateT); lateT = setTimeout(() => { if (visible() && !near) celebrate() }, 900) }
+    if (hit && owe()) { clearTimeout(lateT); lateT = setTimeout(() => { if (visible() && !near) celebrate() }, 900) }
   }
   addEventListener('pageshow', e => { if (e.persisted) sync() });
   addEventListener('storage', e => { if (e.key === MARKS) sync() });
@@ -601,6 +628,16 @@ function mount(cfg) {
   document.querySelector('.idols').innerHTML = roster.map(r =>
     `<a${r.slug === slug ? ' aria-current="page"' : ''}${r.ready && r.slug !== slug ? ` href="../${r.slug}/index.html"` : ''} aria-label="${esc(r.name)}"><img src="../../core/nav/${r.slug}.webp" alt=""></a>`).join('');
   const charms = [...document.querySelectorAll('.idols a')].map((a, i) => ({a, im: a.firstChild, x: 0, v: 0, slug: roster[i].slug}));
+  // 窄窗口里这一排横着滚（core.css）：打开时把当前这位滚到中间；那一头还有挂件就记在 data-more-left、data-more-right 上，边上淡出
+  const more = ['to-left', 'to-right'].map((c, i) => {
+    const b = document.createElement('button'); b.className = 'more ' + c; b.tabIndex = -1; b.setAttribute('aria-hidden', 'true');
+    b.innerHTML = `<svg viewBox="0 0 12 12"><path d="${i ? 'M4.5 2l4 4-4 4' : 'M7.5 2l-4 4 4 4'}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    b.onclick = () => row.scrollBy({left: (i ? .6 : -.6) * row.clientWidth, behavior: calm ? 'auto' : 'smooth'});
+    document.querySelector('nav').append(b); return b;
+  });
+  const row = document.querySelector('.idols'), edges = () => { row.toggleAttribute('data-more-left', row.scrollLeft > 1); row.toggleAttribute('data-more-right', row.scrollLeft < row.scrollWidth - row.clientWidth - 1); more[0].style.left = row.offsetLeft + 'px'; more[1].style.left = row.offsetLeft + row.clientWidth - 28 + 'px' };
+  const centre = () => { const a = row.querySelector('[aria-current]'); if (a && row.scrollWidth > row.clientWidth) row.scrollLeft = a.offsetLeft - row.offsetLeft - (row.clientWidth - a.offsetWidth) / 2; edges() };
+  row.addEventListener('scroll', edges, {passive: true}); new ResizeObserver(centre).observe(row);      // 窗口变了、走近后多出“退后”，都会让这一排变窄变宽
   let craf = 0, clast = 0;
   const cstep = t => {
     const dt = Math.min(.032, (t - clast) / 1000); clast = t; let live = false;
@@ -616,11 +653,27 @@ function mount(cfg) {
     charms.forEach((c, j) => { const d = Math.abs(j - i); if (d < kicks.length) c.v += dir * kicks[d] });
     if (!craf) { clast = performance.now(); craf = requestAnimationFrame(cstep) }
   };
+  // 换人前先取好下一页：鼠标或键盘焦点在某一位上停 0.15 秒（扫过去的不算），就把那一页的 html 和它自己的样式、脚本取进浏览器的缓存，点下去不用从头等。
+  // 照 html 里写的取，不写死文件名（香名江没有 sign.js）；底座的文件已经有了，不取；图要等 page.js 跑起来才知道是哪几张，取不了。
+  // 不用浏览器自带的 speculationrules：它的预取只取 html 这一个文件，键盘焦点也不触发
+  const fetched = new Set(); let stayT;
+  const stay = a => {
+    clearTimeout(stayT); if (!a.href || fetched.has(a.href) || !/^http/.test(location.protocol)) return;
+    stayT = setTimeout(() => {
+      fetched.add(a.href);
+      fetch(a.href, {priority: 'low'}).then(r => r.ok ? r.text() : '').then(t => {
+        for (const e of new DOMParser().parseFromString(t, 'text/html').querySelectorAll('link[rel=stylesheet],script[src]')) {
+          const u = new URL(e.getAttribute('href') || e.getAttribute('src'), a.href).href; if (!u.startsWith(new URL('.', a.href).href)) continue;
+          const l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; document.head.append(l);
+        }
+      }).catch(() => {});
+    }, 150);
+  };
   charms.forEach((c, i) => {
-    c.a.addEventListener('mouseenter', e => { nudge(i, (e.movementX || 6) > 0 ? -1 : 1); emit('seat', {slug: c.slug, on: true}) });
-    c.a.addEventListener('mouseleave', () => emit('seat', {slug: c.slug, on: false}));
-    c.a.addEventListener('focus', () => { nudge(i, 1, [40]); emit('seat', {slug: c.slug, on: true}) });
-    c.a.addEventListener('blur', () => emit('seat', {slug: c.slug, on: false}));
+    c.a.addEventListener('mouseenter', e => { nudge(i, (e.movementX || 6) > 0 ? -1 : 1); stay(c.a); emit('seat', {slug: c.slug, on: true}) });
+    c.a.addEventListener('mouseleave', () => { clearTimeout(stayT); emit('seat', {slug: c.slug, on: false}) });
+    c.a.addEventListener('focus', () => { nudge(i, 1, [40]); stay(c.a); emit('seat', {slug: c.slug, on: true}) });
+    c.a.addEventListener('blur', () => { clearTimeout(stayT); emit('seat', {slug: c.slug, on: false}) });
     c.a.addEventListener('click', e => { try { sessionStorage.setItem('gakumas-from', JSON.stringify([slug, Date.now(), body.dataset.view, e.detail ? 0 : 1, body.dataset.view === 'list' && when && $('list').scrollTop > 40 ? when.now() : ''])) } catch (e) {} });
   });
   // 观众席：底部那排挂件跟着节拍跳。节拍是一串 [谁（第几位或罗马字名）, 第几毫秒起跳, 高度像素（负数是往下，像行礼）, 在最高处停多久, 左右摇的角度]，后两个可以不写
@@ -636,8 +689,9 @@ function mount(cfg) {
       if (ang) c.im.animate([{rotate: '0deg', easing: 'ease-in-out'}, {rotate: `${-ang}deg`, offset: .25, easing: 'ease-in-out'}, {rotate: `${ang}deg`, offset: .75, easing: 'ease-in-out'}, {rotate: '0deg'}], {duration: hold || 2600, delay: at0});
     }
   }
+  // 刚才是从哪一位的页面点过来的（8 秒以内才算）。从首页进来的一律不算：几秒前留下的旧记录会让这一页误以为刚从某一位那儿过来
   let from = '', fromView = '', fromKeys = false, fromYm = '';
-  try { const f = JSON.parse(sessionStorage.getItem('gakumas-from') || 'null'); sessionStorage.removeItem('gakumas-from'); if (f && Date.now() - f[1] < 8000) { from = f[0]; fromView = f[2] === 'list' ? 'list' : ''; fromKeys = !!f[3]; fromYm = fromView && f[4] || '' } } catch (e) {}
+  try { const f = JSON.parse(sessionStorage.getItem('gakumas-from') || 'null'); sessionStorage.removeItem('gakumas-from'); if (f && Date.now() - f[1] < 8000 && !isHome(cameFrom())) { from = f[0]; fromView = f[2] === 'list' ? 'list' : ''; fromKeys = !!f[3]; fromYm = fromView && f[4] || '' } } catch (e) {}
   if (q.get('from')) from = q.get('from');                 // 调试：?from=kotone 当作刚从ことね的页面点过来
 
   G = {
@@ -663,12 +717,20 @@ function mount(cfg) {
     layout(); requestAnimationFrame(() => requestAnimationFrame(() => {
       wall.style.transitionDuration = ''; body.classList.remove('boot'); nudge(charms.findIndex(c => c.a.hasAttribute('aria-current')), 1, [46]);
       emit('enter'); settle('enter', 300);                 // 第一次画出来以后再过 0.3 秒，才算站定
+      const once = () => { off('still', once); whenFree(buildList) }; on('still', once);      // 站定了再趁空闲建清单
     }));
   });
   return G;
 }
-// 切换偶像时的跨页过渡如果被打断（连着点、点得太快），浏览器会报一条没人接的错；不影响使用，这里接住，控制台保持干净
-for (const n of ['pagereveal', 'pageswap']) addEventListener(n, e => { const t = e.viewTransition; if (t) for (const k of ['ready', 'finished', 'updateCallbackDone']) t[k] && t[k].catch(() => {}) });
+// 切换偶像时的跨页过渡如果被打断（连着点、点得太快），浏览器会报一条没人接的错；不影响使用，这里接住，控制台保持干净。
+// 从首页走进来、退回首页：给整个画面起个名字 wall-zoom，首页给那面小墙起同一个名字，浏览器就把两边接成一段放大、缩小（样式在 core.css）。
+// 名字用完就清掉，每次进出也先清一遍：浏览器“后退”拿出来的是旧页面，名字留着的话，换人时的交叉淡化会变样
+for (const n of ['pagereveal', 'pageswap']) addEventListener(n, e => {
+  const t = e.viewTransition, m = document.getElementById('view'), name = v => { if (m) m.style.viewTransitionName = v }; name('');
+  if (!t) return;
+  for (const k of ['ready', 'finished', 'updateCallbackDone']) t[k] && t[k].catch(() => {});
+  if (isHome(n === 'pageswap' ? e.activation && e.activation.entry : cameFrom())) { name('wall-zoom'); const done = () => name(''); t.finished.then(done, done) }
+});
 addEventListener('unhandledrejection', e => { if (/transition/i.test(String(e.reason && e.reason.message || e.reason))) e.preventDefault() });      // 同一件事的另一种报法（Transition was aborted…）
 window.Gakumas = {mount, q, calm, T, E};
 })();

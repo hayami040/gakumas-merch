@@ -3,10 +3,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>学マス周边图鉴</title>
-<meta http-equiv="refresh" content="0; url=idols/misuzu/">
-<link rel="canonical" href="idols/misuzu/">
-<style>
-  body { margin: 0; min-height: 100vh; display: grid; place-content: center; font: 16px/1.6 system-ui, sans-serif; color: #222; background: #fff; }
-  a { color: inherit; text-underline-offset: 0.25em; }
-</style>
-<p><a href="idols/misuzu/">进入图鉴</a></p>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="home/fonts/title.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="home/home.css">
+<!-- 十四面墙都搭好了再画第一帧：从各位的页面退回来时，过渡要找得到那一面墙 -->
+<link rel="expect" href="#end" blocking="render">
+<body>
+<main>
+  <header class="tile">
+    <div class="view" id="goods"><h1><span lang="ja">学マス</span>周边图鉴</h1></div>
+    <a class="name about" href="about.html">关于</a>
+  </header>
+  <ul id="walls" role="list"></ul>
+</main>
+<script src="core/roster.js"></script><script src="home/walls.js"></script><script src="home/home.js"></script>
+<i id="end" hidden></i>
+</body>
+</html>

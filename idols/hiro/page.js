@@ -110,7 +110,8 @@ Gakumas.mount({
       if (busy || G.calm) return;
       for (let i = 0; i < n; i++) wait(() => { const b = leaf[i].bend, v = push[i]; if (b.a * Math.sign(v) < 1) b.hit(v - b.v) }, 90 + i % 3 * 130);
     };
-    plant.addEventListener('mouseenter', nod); plant.addEventListener('focus', () => wait(() => G.seen(plant, nod), 0));      // 晚一拍：等底座先把镜头派出去，不然只露出一点点时会当场就演 plant.addEventListener('click', nod);
+    plant.addEventListener('mouseenter', nod); plant.addEventListener('focus', () => wait(() => G.seen(plant, nod), 0));      // 晚一拍：等底座先把镜头派出去，不然只露出一点点时会当场就演
+    plant.addEventListener('click', nod);
 
     // 收齐一个系列回到墙面：冒一片新叶。展到六成（叶柄和叶子两层缩放乘起来，叶宽是长成后的六成），整棵往下一沉，歇一口气，再展完
     function sprout(to) {

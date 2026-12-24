@@ -32,7 +32,7 @@ Gakumas.mount({
     const nap = G.overlay('nap');
 
     // 窗光跟着真实时间走：白天是阳光，入夜是月光。光斑落在地上的位置（bx）就是她今天睡的地方
-    let bx = 120, night = false, tx = +(localStorage.getItem('gakumas-turtle') || 12), td = 1;
+    let bx = 120, night = false, tx = +G.store.get('turtle', 12) || 12, td = 1;
     function light(h) {
       const lerp = (a, b, t) => a + (b - a) * t, mix = (a, b, t) => `rgb(${a.map((v, i) => lerp(v, b[i], t) | 0).join(' ')})`;
       night = h < 6 || h >= 18.5;
@@ -61,7 +61,7 @@ Gakumas.mount({
       const h = new Date().getHours(); if (h !== hour) { hour = h; if (body.classList.contains('asleep')) chime() }
       if (G.calm || !body.classList.contains('asleep')) return;
       if (night) { if (Math.abs(bx - tx) < 2) return; td = Math.sign(bx - tx) } else if (tx > W - 12) td = -1; else if (tx < 8) td = 1;
-      tx += td * 1.1; turtle.classList.toggle('step'); localStorage.setItem('gakumas-turtle', tx.toFixed(1)); place();
+      tx += td * 1.1; turtle.classList.toggle('step'); G.store.set('turtle', +tx.toFixed(1)); place();
     }, +q.get('pace') || 2600);
     if (q.has('chime')) setTimeout(chime, +q.get('chime') * 1000);
     wake();
@@ -143,7 +143,8 @@ Gakumas.mount({
     const asleep = () => body.classList.contains('asleep');
     const drowse = () => {
       if (!asleep() || G.calm) return;
-      if (!G.visible() || turtle.getAnimations({subtree: true}).length) { nt2 = setTimeout(drowse, 120); return }      // 乌龟这一步没走完，先等着
+      if (!G.visible()) { if (document.hidden) document.addEventListener('visibilitychange', drowse, {once: true}); return }      // 看不见就不打瞌睡，也不一直问：切标签页回来再接着；从清单回到墙面一定先有人动，会重新排
+      if (turtle.getAnimations({subtree: true}).length) { nt2 = setTimeout(drowse, 120); return }      // 乌龟这一步没走完，先等着
       const from = nods ? 1 : 0, last = ++nods === 3, d = v => `${lean * v}deg`;
       const f = last ? [{rotate: d(from)}, {rotate: d(5)}] : [{rotate: d(from), easing: 'ease-in-out'}, {rotate: d(5), offset: .71}, {rotate: d(5), offset: .947, easing: G.E.ack}, {rotate: d(1)}];
       an = G.play(nod, f, {ms: last ? 2400 : 3380, ease: last ? 'ease-in-out' : 'linear', done: () => { an = null; if (!last) nt2 = setTimeout(drowse, rest) }});

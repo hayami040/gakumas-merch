@@ -14,6 +14,7 @@ html{-webkit-text-size-adjust:100%}
   --rule:#9aa1b4;      /* 清单的分隔线 */
   --accent:#4f6cb0;    /* 焦点框 */
   --gold:#a8751c;      /* 签名和清单记号的颜色 */
+  --row:72px;          /* 清单一行的高；预留高度也用它，见 #list section */
   --tempo:1.5s;        /* 走近、退后的时长 */
   --num:system-ui,"PingFang SC",sans-serif;      /* 成列的数字用系统字体：苹方的数字不等宽，tabular-nums 对它不起作用 */
   /* 全站共用的时长和缓动：收走、应答、小件、大件、慢动作；应＝回应用户，掉和抛＝匀加速，挪＝从静止到静止 */
@@ -55,7 +56,7 @@ main{position:absolute;inset:0 0 88px;overflow:hidden;overflow:clip}   /* clip�
 [data-view=list] #list{visibility:visible;opacity:1;pointer-events:auto;transition:opacity .4s}
 .boot #list{transition:none}   /* 一打开就是清单（在清单里换的人）：不演淡入，墙不闪出来 */
 .sheet{width:1184px;max-width:calc(100% - 64px);margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;align-items:start}
-#list section{border-top:.5px solid var(--ink);margin-bottom:24px;content-visibility:auto;scroll-margin-top:56px}   /* 清单上千行：屏幕外的节先不画，高度按行数预留 */
+#list section{border-top:.5px solid var(--ink);margin-bottom:24px;content-visibility:auto;contain-intrinsic-size:calc(38.4px + var(--n)*var(--row));scroll-margin-top:56px}   /* 清单上千行：屏幕外的节先不画，高度按行数预留 */
 /* 年份和月份：贴在清单顶上的一行，点了跳过去。正在看的那一年后面跟着它的月份 */
 #when{position:sticky;top:-32px;z-index:1;width:1184px;max-width:calc(100% - 64px);margin:-32px auto 16px;padding:32px 0 8px;display:flex;align-items:baseline;gap:4px;background:#fff;box-shadow:4px 0 #fff,-4px 0 #fff}   /* 左右各多盖 4 像素：下面滚过去的横线不会从边上漏出一个点 */
 #when button{height:32px;min-width:48px;padding:0 4px;color:var(--ink3);font-family:var(--num);font-variant-numeric:tabular-nums;text-align:left}
@@ -65,7 +66,7 @@ main{position:absolute;inset:0 0 88px;overflow:hidden;overflow:clip}   /* clip�
 .h{display:flex;gap:16px;padding:8px 0;font-weight:600}
 .h>:first-child{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .h>:not(:first-child){white-space:nowrap;font-family:var(--num);font-variant-numeric:tabular-nums}
-.r{display:grid;grid-template-columns:72px minmax(0,1fr) 152px 48px 48px;column-gap:8px;align-items:center;height:72px;border-top:.5px solid var(--rule)}   /* 原来每行前面有序号；两栏改成按时间同步往下排以后，序号在一栏里是跳着的，去掉了 */
+.r{display:grid;grid-template-columns:72px minmax(0,1fr) 152px 48px 48px;column-gap:8px;align-items:center;height:var(--row);border-top:.5px solid var(--rule)}   /* 原来每行前面有序号；两栏改成按时间同步往下排以后，序号在一栏里是跳着的，去掉了 */
 .k{font-size:16px;min-width:0}
 .k .q{font-size:12px;color:var(--ink3);margin-left:8px}   /* 是不是她、有没有这一款还没认准的 */
 .k small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:12px;line-height:1.4;color:var(--ink3);overflow:hidden;overflow-wrap:anywhere;padding-right:8px}   /* 品名最多两行：一行放不下的多半正好切掉能分清各款的那半截 */
@@ -93,16 +94,54 @@ nav{position:absolute;left:0;right:0;bottom:0;height:88px;padding:0 32px;display
 .idols a:active img{scale:.94}
 .idols img{transition:scale var(--t-snap)}
 .covered #wall{visibility:hidden}                    /* 清单盖满以后墙不用再画 */
-/* 全部收齐时落下来的银色纸带：一段亮一段暗的斜条是薄膜的反光，位置由底座带着走；留在架子边的那一条是画好的 */
+/* 全部收齐以后搭在架子边留下来的那一截银色纸带（落下来的那些画在一张画布上，见 core.js 的 finale） */
 .silver-rest svg{display:block;width:100%;height:100%;overflow:visible}
 .idols img{width:100%;height:100%;display:block;pointer-events:none;transform-origin:50% -18%}   /* 挂点在圆片上方，晃的是图，接鼠标的是不动的外层 */
 /* 切换偶像：墙面交叉淡化，像全场的应援棒换了颜色；底部那一排单独成组，原地不动 */
 @view-transition{navigation:auto}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.26s;animation-timing-function:ease}
+/* 旧画面不动，新画面盖在上面淡入：叠出来和两边一起淡一样，不会偶尔有一帧偏亮 */
+@keyframes root-in{from{opacity:0}}
+::view-transition-old(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){animation:root-in .26s ease both;mix-blend-mode:normal}
 nav{view-transition-name:nav}
 ::view-transition-old(nav),::view-transition-new(nav){animation-duration:.2s}
+/* 从首页走进来、退回首页：整个画面和首页那面小墙接成一段放大、缩小（名字由 core.js 在进出首页时才写上） */
+::view-transition-group(wall-zoom){animation-duration:.5s;animation-timing-function:cubic-bezier(.45,.05,.2,1)}
+::view-transition-old(wall-zoom),::view-transition-new(wall-zoom){height:100%;object-fit:cover}
+@media (max-aspect-ratio:5/4){::view-transition-old(wall-zoom){object-fit:contain}}   /* 竖着的窗口：不然那面小墙会放大成一层虚影 */
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 .tools{display:flex;gap:24px}
-.tools button{height:32px;color:var(--ink3)}
+.tools button,.tools a{height:32px;color:var(--ink3)}
+.tools a{display:flex;align-items:center;text-decoration:none;white-space:nowrap}
 .tools [aria-pressed=true]{font-weight:600;color:var(--ink)}
+/* 窄窗口、手机：放不下一整排挂件时，只让挂件那一段横着滚，右边的“首页、墙面、清单”一直在。那一头还有挂件，边上就淡出一截 */
+@media (max-width:1000px){
+  nav{padding:0 16px;gap:16px}
+  .idols{--l:0px;--r:0px;flex:1;min-width:0;height:88px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--l),#000 calc(100% - var(--r)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--l),#000 calc(100% - var(--r)),transparent)}
+  .idols[data-more-left]{--l:32px}
+  .idols[data-more-right]{--r:32px}
+  .idols a{flex:none}
+  .tools{flex:none;gap:16px}
+}
+/* 那一头还有挂件时的小圆箭头：只给鼠标用，触屏直接滑，键盘靠焦点带着滚 */
+.more{display:none}
+@media (max-width:1000px) and (hover:hover){
+  .more{position:absolute;top:30px;width:28px;height:28px;border-radius:50%;background:#fff;color:var(--ink);box-shadow:0 4px 16px rgb(35 40 58/.16);place-items:center}
+  .idols[data-more-left]~.more.to-left,.idols[data-more-right]~.more.to-right{display:grid}
+  .more svg{display:block;width:12px;height:12px}
+}
+/* 清单在窄窗口里排成一栏（谁先谁后由 core.js 排）；手机上一行放不下，尺寸和价格挪到品名下面，行加高 */
+@media (max-width:1000px){.sheet{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){
+  :root{--row:112px}
+  .sheet,#when{max-width:calc(100% - 32px)}
+  #when{flex-wrap:wrap;row-gap:0}                      /* 年份和月份放不下就换行，不藏到边上 */
+  .r{grid-template-columns:64px minmax(0,1fr) 40px 40px;grid-template-rows:auto auto;align-content:center;row-gap:4px}
+  .r>.pic{grid-row:1/3}
+  .r>.k,.r.nos>.k{grid-column:2;grid-row:1}
+  .r.nos>.k{grid-row:1/3}
+  .r>.s{grid-column:2;grid-row:2}
+  .r>.s .z{-webkit-line-clamp:1}
+  .r>label{grid-row:1/3}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

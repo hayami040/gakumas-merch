@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<!-- 圆形橡胶挂件：上面一个挂环，下面一枚圆片，边上一圈胶边。自己画的几何图形。圆片的位置对齐 16 像素的格子，缩小了边也清楚 -->
+<circle cx="16" cy="5" r="3.7" fill="none" stroke="#7b8494" stroke-width="2.6"/>
+<circle cx="16" cy="20" r="12" fill="#e2572b"/>
+<circle cx="16" cy="20" r="8" fill="#fff"/>
+<circle cx="16" cy="20" r="5" fill="#ffb648"/>
+</svg>

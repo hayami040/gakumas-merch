@@ -99,6 +99,7 @@ Gakumas.mount({
     const mug = G.spring(cup.querySelector('.c'), {k: 300, c: 14, at: '50% 100%'});
     const px = k => `${HIDE * k * G.u}px 0`;
     function bring() {
+      if (out) return;                                     // 已经端出来了：切走标签页再回来，不重端一遍
       out = true; ate = false; cake.style.opacity = 1;
       meal = setTimeout(() => { ate = true }, 20000);
       if (G.calm) return;
@@ -113,7 +114,7 @@ Gakumas.mount({
       a.onfinish = () => { cake.style.opacity = 0; a.cancel(); mug.hit(-220) };
       moves = [a];
     }
-    G.idle(first, () => { timer = setTimeout(bring, (wait - first) * 1000) }, () => { clearTimeout(timer); if (out) whisk() });
+    G.idle(first, () => { clearTimeout(timer); timer = setTimeout(bring, (wait - first) * 1000) }, () => { clearTimeout(timer); if (out) whisk() });
 
     // 验收用：?cake=2 两秒就端出来；?knock=3 打开就敲三下；?cheer=1 打开就打一轮三三七拍子
     G.on('still', s => {

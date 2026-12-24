@@ -61,6 +61,7 @@ Gakumas.mount({
     G.shared.set('hedgehog-temari', 1);
     const visited = q.has('pair') ? +q.get('pair') > 0 : !!G.shared.get('hedgehog-misuzu', 0);
     const firstTime = visited && (q.has('pair') ? q.get('pair') === '2' : !G.store.get('paired', 0));
+    addEventListener('pageshow', e => { if (e.persisted && !visited && G.shared.get('hedgehog-misuzu', 0)) location.reload() });      // 按浏览器的后退回来，拿出来的可能是去美鈴页之前的旧页面：重新载入，那只才坐得进来
     let paired = visited && (!firstTime || G.calm), busy = false;
     hers.hidden = !paired; slot.hidden = false; slot.style.visibility = paired ? 'hidden' : '';
     if (visited && G.calm) G.store.set('paired', 1);
