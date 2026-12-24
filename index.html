@@ -3,20 +3,51 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>学マス周边图鉴</title>
+<meta name="theme-color" content="#cbbbc5">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="home/fonts/title.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="home/room.css">
 <link rel="stylesheet" href="home/home.css">
-<!-- 十四面墙都搭好了再画第一帧：从各位的页面退回来时，过渡要找得到那一面墙 -->
+<!-- 教室摆好了再画第一帧：从各位的页面退回来时，过渡要找得到她那件东西 -->
 <link rel="expect" href="#end" blocking="render">
 <body>
-<main>
-  <header class="tile">
-    <div class="view" id="goods"><h1><span lang="ja">学マス</span>周边图鉴</h1></div>
-    <a class="name about" href="about.html">关于</a>
-  </header>
-  <ul id="walls" role="list"></ul>
-</main>
-<script src="core/roster.js"></script><script src="home/walls.js"></script><script src="home/home.js"></script>
+<main><div id="room">
+  <picture id="view"><source media="(max-aspect-ratio:107/100)" type="image/avif" srcset="home/room/phone-970.avif 970w, home/room/phone-1455.avif 1455w, home/room/phone-1940.avif 1940w, home/room/phone-2910.avif 2910w" sizes="max(min(248.8vw,138.6dvh),100vw,97dvh)"><source media="(max-aspect-ratio:107/100)" srcset="home/room/phone.webp"><source type="image/avif" srcset="home/room/desktop-940.avif 940w, home/room/desktop-1410.avif 1410w, home/room/desktop-1880.avif 1880w, home/room/desktop-2820.avif 2820w, home/room/desktop-3760.avif 3760w" sizes="max(min(139.3vw,213.7dvh),100.6vw,148.1dvh)"><img src="home/room/desktop.webp" alt="" width="1880" height="1280" fetchpriority="high"></picture>
+  <h1><span><span lang="ja">学マス</span>周边图鉴</span></h1>
+  <ul id="names" role="list">
+    <li><a data-who="saki" lang="ja" href="idols/saki/index.html"><span>花海咲季</span></a></li>
+    <li><a data-who="temari" lang="ja" href="idols/temari/index.html"><span>月村手毬</span></a></li>
+    <li><a data-who="kotone" lang="ja" href="idols/kotone/index.html"><span>藤田ことね</span></a></li>
+    <li><a data-who="tsubame" lang="ja" href="idols/tsubame/index.html"><span>雨夜燕</span></a></li>
+    <li><a data-who="mao" lang="ja" href="idols/mao/index.html"><span>有村麻央</span></a></li>
+    <li><a data-who="lilja" lang="ja" href="idols/lilja/index.html"><span>葛城リーリヤ</span></a></li>
+    <li><a data-who="china" lang="ja" href="idols/china/index.html"><span>倉本千奈</span></a></li>
+    <li><a data-who="sumika" lang="ja" href="idols/sumika/index.html"><span>紫雲清夏</span></a></li>
+    <li><a data-who="hiro" lang="ja" href="idols/hiro/index.html"><span>篠澤広</span></a></li>
+    <li><a data-who="sena" lang="ja" href="idols/sena/index.html"><span>十王星南</span></a></li>
+    <li><a data-who="misuzu" lang="ja" href="idols/misuzu/index.html"><span>秦谷美鈴</span></a></li>
+    <li><a data-who="ume" lang="ja" href="idols/ume/index.html"><span>花海佑芽</span></a></li>
+    <li><a data-who="rinami" lang="ja" href="idols/rinami/index.html"><span>姫崎莉波</span></a></li>
+    <li><a data-who="kanae" lang="ja" href="idols/kanae/index.html"><span>氷渡香名江</span></a></li>
+  </ul>
+  <div class="life breeze"><i class="cut"></i></div>
+  <a class="thing" data-who="hiro" data-move="sway" href="idols/hiro/index.html" tabindex="-1" aria-hidden="true"><i class="cut"></i></a>
+  <a class="thing" data-who="tsubame" data-move="flutter" href="idols/tsubame/index.html" tabindex="-1" aria-hidden="true"><i></i></a>
+  <a class="thing" data-who="china" data-move="still" href="idols/china/index.html" tabindex="-1" aria-hidden="true"><i></i></a>
+  <a class="thing" data-who="kanae" data-move="sway" href="idols/kanae/index.html" tabindex="-1" aria-hidden="true"><i class="cut"></i></a>
+  <a class="thing" data-who="sena" data-move="lift" href="idols/sena/index.html" tabindex="-1" aria-hidden="true"><i></i></a>
+  <a class="thing" data-who="rinami" data-move="lift" href="idols/rinami/index.html" tabindex="-1" aria-hidden="true"><i></i></a>
+  <a class="thing" data-who="saki" data-move="lift" href="idols/saki/index.html" tabindex="-1" aria-hidden="true"><i></i></a>
+  <a class="thing" data-who="ume" data-move="lift" href="idols/ume/index.html" tabindex="-1" aria-hidden="true"><i></i></a>
+  <a class="thing" data-who="kotone" data-move="lift" href="idols/kotone/index.html" tabindex="-1" aria-hidden="true"><i></i></a>
+  <a class="thing" data-who="lilja" data-move="lift" href="idols/lilja/index.html" tabindex="-1" aria-hidden="true"><i class="cut"></i></a>
+  <a class="thing" data-who="misuzu" data-move="lift" href="idols/misuzu/index.html" tabindex="-1" aria-hidden="true"><i></i></a>
+  <a class="thing" data-who="mao" data-move="lift" href="idols/mao/index.html" tabindex="-1" aria-hidden="true"><i class="cut"></i></a>
+  <a class="thing" data-who="temari" data-move="swing" href="idols/temari/index.html" tabindex="-1" aria-hidden="true"><i class="cut"></i></a>
+  <a class="thing" data-who="sumika" data-move="swing" href="idols/sumika/index.html" tabindex="-1" aria-hidden="true"><i class="cut"></i></a>
+  <div class="life motes"></div><div class="life steam"></div>
+  <a id="about" href="about.html"><span>关于</span></a>
+</div></main>
+<script src="home/door.js"></script><script src="home/home.js"></script>
 <i id="end" hidden></i>
 </body>
 </html>

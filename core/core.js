@@ -715,21 +715,49 @@ function mount(cfg) {
   if (fromKeys) { const me = charms.find(c => c.a.hasAttribute('aria-current')); if (me) { me.a.tabIndex = -1; me.a.focus({preventScroll: true}) } }      // 用键盘换的人：焦点留在底部这一排，再按 Tab 就是下一位
   addEventListener('load', () => {
     layout(); requestAnimationFrame(() => requestAnimationFrame(() => {
-      wall.style.transitionDuration = ''; body.classList.remove('boot'); nudge(charms.findIndex(c => c.a.hasAttribute('aria-current')), 1, [46]);
-      emit('enter'); settle('enter', 300);                 // 第一次画出来以后再过 0.3 秒，才算站定
+      wall.style.transitionDuration = ''; body.classList.remove('boot');
+      // 从教室走进来的：镜头还要走多久。站稳了才算站定，进场的动作不在走动时演
+      const lag = Math.max(0, doorEnd - performance.now());
+      setTimeout(() => nudge(charms.findIndex(c => c.a.hasAttribute('aria-current')), 1, [46]), lag);
+      emit('enter'); settle('enter', Math.max(300, lag));  // 第一次画出来以后再过 0.3 秒，才算站定
       const once = () => { off('still', once); whenFree(buildList) }; on('still', once);      // 站定了再趁空闲建清单
     }));
   });
   return G;
 }
 // 切换偶像时的跨页过渡如果被打断（连着点、点得太快），浏览器会报一条没人接的错；不影响使用，这里接住，控制台保持干净。
-// 从首页走进来、退回首页：给整个画面起个名字 wall-zoom，首页给那面小墙起同一个名字，浏览器就把两边接成一段放大、缩小（样式在 core.css）。
-// 名字用完就清掉，每次进出也先清一遍：浏览器“后退”拿出来的是旧页面，名字留着的话，换人时的交叉淡化会变样
-for (const n of ['pagereveal', 'pageswap']) addEventListener(n, e => {
-  const t = e.viewTransition, m = document.getElementById('view'), name = v => { if (m) m.style.viewTransitionName = v }; name('');
-  if (!t) return;
-  for (const k of ['ready', 'finished', 'updateCallbackDone']) t[k] && t[k].catch(() => {});
-  if (isHome(n === 'pageswap' ? e.activation && e.activation.entry : cameFrom())) { name('wall-zoom'); const done = () => name(''); t.finished.then(done, done) }
+// 从首页（教室）走进来、退回首页：给这次过渡贴一个种类 door-in，样式在 core.css；另一半在 home/door.js。
+// 首页离开时存下她那件东西在窗口的哪里（gakumas-door），这里照着推；这一页离开时存下自己的墙色（gakumas-wall），首页退回去时垫在底下。
+// 要在 pagereveal 里读，不能提前：后台预先打开的那一页，拿到的是打开那一刻的旧记录，真的进来以后才是新的
+// 走进来的过渡什么时候走完（performance.now 的时刻）
+let doorEnd = 0;
+const note = k => { try { return JSON.parse(sessionStorage.getItem(k)) } catch (e) { return null } };
+const quietly = t => { for (const k of ['ready', 'finished', 'updateCallbackDone']) t[k] && t[k].catch(() => {}) };
+// 墙缩着的时候两边会露出来：现在画面里横贯整个窗口的几条（架子、地面、各页自己的横杆）是什么颜色、在多高，照样接出去
+function band() {
+  const css = getComputedStyle(document.documentElement), H = document.getElementById('view').clientHeight, rows = [`linear-gradient(${css.getPropertyValue('--wall')},${css.getPropertyValue('--wall')}) 0 ${H}px/100% 100% no-repeat`];
+  if (document.body.dataset.view === 'list') return '#fff';
+  const across = e => { const r = e.getBoundingClientRect(); return r.left <= 0 && r.right >= innerWidth - 1 && r.height > .5 && r.top < H && r.bottom > 0 && r };
+  // 香名江的横杆、护墙板是画在 svg 里的，所以连 svg 里横贯的方块一起看
+  for (const e of document.getElementById('wall').children) if (e.className !== 'paint' && across(e)) for (const x of [e, ...e.querySelectorAll(':scope > svg rect')]) {
+    const r = across(x), c = r && getComputedStyle(x)[x === e ? 'backgroundColor' : 'fill']; if (!r || c === 'none' || c === 'rgba(0, 0, 0, 0)') continue;
+    rows.splice(1, 0, `linear-gradient(${c},${c}) 0 ${r.top.toFixed(1)}px/100% ${r.height.toFixed(1)}px no-repeat`);
+  }
+  return `${rows.join()},${css.getPropertyValue('--paint')}`;
+}
+addEventListener('pagereveal', e => {
+  const t = e.viewTransition; if (!t) return; quietly(t);
+  const me = window.Gakumas.page && Gakumas.page.slug, d = note('gakumas-door'), hit = d && d.who === me, api = window.navigation && navigation.activation;
+  // 有的浏览器不记“从哪儿来”（旧一点的 Safari），就看首页刚刚有没有留条子；用过就撕掉，不然马上换人再换回来会当成又从首页进来
+  if (!me || !t.types || !(api ? isHome(cameFrom()) : hit && Date.now() - d.t < 1e4)) return;
+  try { sessionStorage.removeItem('gakumas-door') } catch (_) {}
+  const s = document.documentElement.style; s.setProperty('--door-band', band());
+  for (const k of ['x', 'y', 's', 'tx', 'ty', 'far']) if (hit) s.setProperty('--door-' + k, d[k]); else s.removeProperty('--door-' + k);
+  t.types.add('door-in'); doorEnd = performance.now() + T.big + 60;
+});
+addEventListener('pageswap', e => {
+  if (e.viewTransition) quietly(e.viewTransition);
+  if (window.Gakumas.page) try { sessionStorage.setItem('gakumas-wall', JSON.stringify({who: Gakumas.page.slug, t: Date.now(), band: band()})) } catch (_) {}
 });
 addEventListener('unhandledrejection', e => { if (/transition/i.test(String(e.reason && e.reason.message || e.reason))) e.preventDefault() });      // 同一件事的另一种报法（Transition was aborted…）
 window.Gakumas = {mount, q, calm, T, E};

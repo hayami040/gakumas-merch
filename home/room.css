@@ -1,0 +1,89 @@
+/* art/build_home.py 生成，不手改。坐标是整张画上的像素（含四周多画的） */
+[data-who=saki]{--chalk:#ff9f9a}
+[data-who=temari]{--chalk:#8fd6de}
+[data-who=kotone]{--chalk:#ffe07a}
+[data-who=tsubame]{--chalk:#c9c2f2}
+[data-who=mao]{--chalk:#e3b2e6}
+[data-who=lilja]{--chalk:#bfe3f2}
+[data-who=china]{--chalk:#ffc58f}
+[data-who=sumika]{--chalk:#ffb978}
+[data-who=hiro]{--chalk:#a9e0cf}
+[data-who=sena]{--chalk:#ffd889}
+[data-who=misuzu]{--chalk:#b9c8ff}
+[data-who=ume]{--chalk:#ffb693}
+[data-who=rinami]{--chalk:#f7b8c8}
+[data-who=kanae]{--chalk:#a8dcc2}
+:root{--mg:16}
+h1{--x:1125.33;--y:557;--w:627.33;--h:124.67;--gx:0;--gy:0;--gw:627.33;--gh:124.67;--m:url(room/desktop/title.webp)}
+#about{--x:1714;--y:1150;--w:68.33;--h:49;--gx:12;--gy:12;--gw:44.33;--gh:25;--m:url(room/desktop/about.webp)}
+#names [data-who=saki]{--x:1705.07;--y:663.73;--w:47.38;--h:113.27;--gx:8.6;--gy:4.94;--gw:31;--gh:107.33;--m:url(room/desktop/name-saki.webp)}
+#names [data-who=temari]{--x:1658.18;--y:664.54;--w:46.9;--h:113.13;--gx:6.82;--gy:7.46;--gw:33.67;--gh:104.67;--m:url(room/desktop/name-temari.webp)}
+#names [data-who=kotone]{--x:1611.75;--y:665.34;--w:46.42;--h:134;--gx:6.58;--gy:2.33;--gw:30.67;--gh:130.67;--m:url(room/desktop/name-kotone.webp)}
+#names [data-who=tsubame]{--x:1565.79;--y:666.13;--w:45.96;--h:85.53;--gx:7.88;--gy:5.2;--gw:29;--gh:79.33;--m:url(room/desktop/name-tsubame.webp)}
+#names [data-who=mao]{--x:1520.29;--y:666.91;--w:45.5;--h:112.75;--gx:7.38;--gy:5.42;--gw:31;--gh:106.33;--m:url(room/desktop/name-mao.webp)}
+#names [data-who=lilja]{--x:1475.25;--y:667.69;--w:45.05;--h:159.98;--gx:6.08;--gy:2.98;--gw:31.67;--gh:156;--m:url(room/desktop/name-lilja.webp)}
+#names [data-who=china]{--x:1430.65;--y:668.45;--w:44.6;--h:112.55;--gx:6.68;--gy:5.88;--gw:31.67;--gh:105.67;--m:url(room/desktop/name-china.webp)}
+#names [data-who=sumika]{--x:1386.49;--y:669.22;--w:44.16;--h:110.78;--gx:7.51;--gy:3.78;--gw:28.67;--gh:106;--m:url(room/desktop/name-sumika.webp)}
+#names [data-who=hiro]{--x:1342.76;--y:669.97;--w:43.73;--h:85.69;--gx:7.57;--gy:5.36;--gw:28.33;--gh:79.33;--m:url(room/desktop/name-hiro.webp)}
+#names [data-who=sena]{--x:1299.46;--y:670.71;--w:43.3;--h:107.62;--gx:7.54;--gy:4.29;--gw:28.33;--gh:102.33;--m:url(room/desktop/name-sena.webp)}
+#names [data-who=misuzu]{--x:1256.58;--y:671.45;--w:42.88;--h:109.22;--gx:6.42;--gy:5.22;--gw:29.33;--gh:103;--m:url(room/desktop/name-misuzu.webp)}
+#names [data-who=ume]{--x:1214.11;--y:672.18;--w:42.47;--h:105.16;--gx:5.56;--gy:2.49;--gw:30.33;--gh:101.67;--m:url(room/desktop/name-ume.webp)}
+#names [data-who=rinami]{--x:1172.06;--y:672.91;--w:42.06;--h:104.09;--gx:6.61;--gy:2.76;--gw:29;--gh:100.33;--m:url(room/desktop/name-rinami.webp)}
+#names [data-who=kanae]{--x:1130.4;--y:673.62;--w:41.65;--h:128.05;--gx:5.93;--gy:2.05;--gw:29.67;--gh:125;--m:url(room/desktop/name-kanae.webp)}
+:root{--line:url(room/desktop/line.webp);--lw:8.33}
+.thing[data-who=hiro]{--z:196;--x:871.5;--y:699.5;--w:108;--h:148.5;--one:url(room/desktop/hiro.webp);--gone:url(room/desktop/hiro-gone.webp);--front:none;--ox:50%;--oy:88%}
+.thing[data-who=tsubame]{--z:194;--x:997;--y:633.5;--w:67;--h:147;--one:url(room/desktop/tsubame.webp);--gone:url(room/desktop/tsubame-gone.webp);--front:none;--ox:50%;--oy:10%}
+.thing[data-who=china]{--z:209;--x:1640;--y:776;--w:112.5;--h:72;--one:url(room/desktop/china.webp);--gone:url(room/desktop/china-gone.webp);--front:none}
+.thing[data-who=kanae]{--z:208;--x:1565.5;--y:746;--w:49;--h:110;--one:url(room/desktop/kanae.webp);--gone:url(room/desktop/kanae-gone.webp);--front:none;--ox:50%;--oy:88%}
+.thing[data-who=sena]{--z:250;--x:1369;--y:833.5;--w:120.5;--h:39;--one:url(room/desktop/sena.webp);--gone:url(room/desktop/sena-gone.webp);--front:none}
+.thing[data-who=rinami]{--z:337;--x:705;--y:916.5;--w:146;--h:39.5;--one:url(room/desktop/rinami.webp);--gone:url(room/desktop/rinami-gone.webp);--front:none}
+.thing[data-who=saki]{--z:390;--x:439.5;--y:925;--w:151;--h:54.5;--one:url(room/desktop/saki.webp);--gone:url(room/desktop/saki-gone.webp);--front:none}
+.thing[data-who=ume]{--z:382;--x:595.5;--y:892;--w:104;--h:80.5;--one:url(room/desktop/ume.webp);--gone:url(room/desktop/ume-gone.webp);--front:none}
+.thing[data-who=kotone]{--z:518;--x:757.5;--y:968.5;--w:95;--h:57;--one:url(room/desktop/kotone.webp);--gone:url(room/desktop/kotone-gone.webp);--front:none}
+.thing[data-who=lilja]{--z:537;--x:1137;--y:926;--w:78;--h:108;--one:url(room/desktop/lilja.webp);--gone:url(room/desktop/lilja-gone.webp);--front:url(room/desktop/lilja-front.webp)}
+.thing[data-who=misuzu]{--z:532;--x:1192;--y:970.5;--w:180;--h:64;--one:url(room/desktop/misuzu.webp);--gone:url(room/desktop/misuzu-gone.webp);--front:none}
+.thing[data-who=mao]{--z:555;--x:1688;--y:989.5;--w:92.5;--h:51;--one:url(room/desktop/mao.webp);--gone:url(room/desktop/mao-gone.webp);--front:url(room/desktop/mao-front.webp)}
+.thing[data-who=temari]{--z:709;--x:1367.5;--y:903;--w:118.5;--h:164.5;--one:url(room/desktop/temari.webp);--gone:url(room/desktop/temari-gone.webp);--front:none;--ox:50%;--oy:12%}
+.thing[data-who=sumika]{--z:687;--x:987;--y:937;--w:97;--h:205;--one:url(room/desktop/sumika.webp);--gone:url(room/desktop/sumika-gone.webp);--front:url(room/desktop/sumika-front.webp);--ox:50%;--oy:9%}
+.breeze{--x:617.5;--y:290;--w:151.5;--h:700.5;--one:url(room/desktop/curtain.webp);--gone:url(room/desktop/curtain-gone.webp);--front:url(room/desktop/curtain-front.webp)}
+.steam{--x:1706.5;--y:917.35;--w:42.55;--h:85.1}
+.motes{--x:400;--y:720;--w:700;--h:330}
+#view{background:url(data:image/webp;base64,UklGRnABAABXRUJQVlA4IGQBAADwBwCdASovACAAPrVOokynJCMiKrgKAOAWiWIAuyEgeSCzYv+yE+fVUq2ge5CUF3yO9f2II3gyk6PSF/+VjIaFemnV9oaWJVgA/vjjmspFAZLlu79lE3VX3hNtB4dhPqhdWujLKEpftvnbCGgjYxtPcT+L8UPL9cU7dg3SR7O6S+JZBT9nU+47Oep93lEqfBquf7K0NKdZveuXWTIQ+9ziXRKDK+j0Ao3X0G+4I0sk9VOo/52eKUo7jeaxZq0qWkZGmm/0sLm6Vu+UVJKTpQut9P5Eqi5NsGetwkWWI+rs47fQyS/4MjMxlYhtwB+ceTnLh8aHlN/LZEsEvAQYRIbx+nz4bYMqwcby32rMq2l+Hu2/ht7c/jn3QiT8WzCjyiv/yfwuvZQYQweUnQYNCw73olC8TLa+clWqEPFaTidbfKffwiHJx7hDaSwLRwgrteo6e7FgbChvKDrB5YVtkzjAqAAAAA==) 0 0/100% 100%}
+@media (max-aspect-ratio:107/100){
+  :root{--mg:16}
+  h1{--x:305;--y:183;--w:361;--h:66.33;--gx:0;--gy:0;--gw:361;--gh:66.33;--m:url(room/phone/title.webp)}
+  #about{--x:624;--y:770;--w:60.33;--h:44.67;--gx:12;--gy:12;--gw:36.33;--gh:20.67;--m:url(room/phone/about.webp)}
+  #names [data-who=saki]{--x:637.71;--y:244.46;--w:25.16;--h:84.87;--gx:0.96;--gy:2.87;--gw:23.67;--gh:81;--m:url(room/phone/name-saki.webp)}
+  #names [data-who=temari]{--x:612.55;--y:244.46;--w:25.16;--h:84.87;--gx:-0.22;--gy:4.54;--gw:26;--gh:79.33;--m:url(room/phone/name-temari.webp)}
+  #names [data-who=kotone]{--x:587.39;--y:244.46;--w:25.16;--h:101.87;--gx:-0.39;--gy:1.54;--gw:24;--gh:99.33;--m:url(room/phone/name-kotone.webp)}
+  #names [data-who=tsubame]{--x:562.23;--y:244.46;--w:25.16;--h:65.87;--gx:0.77;--gy:3.87;--gw:23;--gh:61;--m:url(room/phone/name-tsubame.webp)}
+  #names [data-who=mao]{--x:537.07;--y:244.46;--w:25.16;--h:85.88;--gx:0.26;--gy:3.21;--gw:25;--gh:81.67;--m:url(room/phone/name-mao.webp)}
+  #names [data-who=lilja]{--x:511.91;--y:244.46;--w:25.16;--h:122.54;--gx:-0.24;--gy:1.54;--gw:25;--gh:120;--m:url(room/phone/name-lilja.webp)}
+  #names [data-who=china]{--x:486.75;--y:244.46;--w:25.16;--h:86.21;--gx:-0.08;--gy:3.54;--gw:25.67;--gh:81.67;--m:url(room/phone/name-china.webp)}
+  #names [data-who=sumika]{--x:461.59;--y:244.46;--w:25.16;--h:85.88;--gx:0.74;--gy:2.21;--gw:23.33;--gh:82.67;--m:url(room/phone/name-sumika.webp)}
+  #names [data-who=hiro]{--x:436.43;--y:244.46;--w:25.16;--h:66.54;--gx:0.9;--gy:3.21;--gw:23.33;--gh:62.33;--m:url(room/phone/name-hiro.webp)}
+  #names [data-who=sena]{--x:411.27;--y:244.46;--w:25.16;--h:84.21;--gx:0.73;--gy:2.54;--gw:23.67;--gh:80.67;--m:url(room/phone/name-sena.webp)}
+  #names [data-who=misuzu]{--x:386.11;--y:244.46;--w:25.16;--h:85.54;--gx:0.22;--gy:2.87;--gw:24.33;--gh:81.67;--m:url(room/phone/name-misuzu.webp)}
+  #names [data-who=ume]{--x:360.95;--y:244.46;--w:25.16;--h:83.54;--gx:-0.28;--gy:1.87;--gw:25.33;--gh:80.67;--m:url(room/phone/name-ume.webp)}
+  #names [data-who=rinami]{--x:335.8;--y:244.46;--w:25.16;--h:83.2;--gx:0.2;--gy:1.87;--gw:24.67;--gh:80.33;--m:url(room/phone/name-rinami.webp)}
+  #names [data-who=kanae]{--x:310.64;--y:244.46;--w:25.16;--h:102.54;--gx:0.03;--gy:1.54;--gw:25.33;--gh:100;--m:url(room/phone/name-kanae.webp)}
+  :root{--line:url(room/phone/line.webp);--lw:7.67}
+  .thing[data-who=hiro]{--z:152;--x:292.33;--y:374.33;--w:73.33;--h:96.33;--one:url(room/phone/hiro.webp);--gone:url(room/phone/hiro-gone.webp);--front:url(room/phone/hiro-front.webp);--ox:50%;--oy:88%}
+  .thing[data-who=tsubame]{--z:132;--x:529.33;--y:409;--w:42;--h:91;--one:url(room/phone/tsubame.webp);--gone:url(room/phone/tsubame-gone.webp);--front:none;--ox:50%;--oy:10%}
+  .thing[data-who=china]{--z:104;--x:605.33;--y:329.33;--w:57.33;--h:37.33;--one:url(room/phone/china.webp);--gone:url(room/phone/china-gone.webp);--front:none}
+  .thing[data-who=kanae]{--z:105;--x:562;--y:313.67;--w:29.67;--h:67;--one:url(room/phone/kanae.webp);--gone:url(room/phone/kanae-gone.webp);--front:url(room/phone/kanae-front.webp);--ox:50%;--oy:88%}
+  .thing[data-who=sena]{--z:129;--x:504.33;--y:376;--w:81;--h:26.67;--one:url(room/phone/sena.webp);--gone:url(room/phone/sena-gone.webp);--front:none}
+  .thing[data-who=rinami]{--z:198;--x:583.33;--y:459.33;--w:86.33;--h:30.67;--one:url(room/phone/rinami.webp);--gone:url(room/phone/rinami-gone.webp);--front:none}
+  .thing[data-who=saki]{--z:195;--x:325.67;--y:451.33;--w:77.67;--h:40.33;--one:url(room/phone/saki.webp);--gone:url(room/phone/saki-gone.webp);--front:none}
+  .thing[data-who=ume]{--z:191;--x:411.33;--y:429;--w:54;--h:54;--one:url(room/phone/ume.webp);--gone:url(room/phone/ume-gone.webp);--front:none}
+  .thing[data-who=kotone]{--z:274;--x:332.67;--y:513;--w:70;--h:42.33;--one:url(room/phone/kotone.webp);--gone:url(room/phone/kotone-gone.webp);--front:none}
+  .thing[data-who=lilja]{--z:272;--x:468.33;--y:474.67;--w:54.67;--h:80.67;--one:url(room/phone/lilja.webp);--gone:url(room/phone/lilja-gone.webp);--front:none}
+  .thing[data-who=misuzu]{--z:401;--x:465;--y:603.67;--w:150.67;--h:76.67;--one:url(room/phone/misuzu.webp);--gone:url(room/phone/misuzu-gone.webp);--front:none}
+  .thing[data-who=mao]{--z:428;--x:603.67;--y:634;--w:82.33;--h:67;--one:url(room/phone/mao.webp);--gone:url(room/phone/mao-gone.webp);--front:url(room/phone/mao-front.webp)}
+  .thing[data-who=temari]{--z:352;--x:526.33;--y:523;--w:68;--h:104.33;--one:url(room/phone/temari.webp);--gone:url(room/phone/temari-gone.webp);--front:url(room/phone/temari-front.webp);--ox:50%;--oy:12%}
+  .thing[data-who=sumika]{--z:513;--x:356;--y:647;--w:67.33;--h:152.67;--one:url(room/phone/sumika.webp);--gone:url(room/phone/sumika-gone.webp);--front:url(room/phone/sumika-front.webp);--ox:50%;--oy:9%}
+  .breeze{display:none}
+  .steam{--x:620.13;--y:569.78;--w:37.87;--h:75.75}
+  .motes{--x:296;--y:380;--w:378;--h:340}
+  #view{background:url(data:image/webp;base64,UklGRiwBAABXRUJQVlA4ICABAABQBgCdASoYABkAPrVOpEunJCOhqAqo4BaJYgC7MuN/d6sIcjlgDVsV6fmuWWaEDr1HcRmkr/A4zn03MAD+4NjHZhIImABi92eydwPCdRqVl9QsJ5XgA/RSUCQZYmCdVZCOnFS4qVYbQKMBIkN08OxD7Sp+LTxRanfPjJmvi/A23pK86ObGMgOics8FFMxk2eWbv3cE5TFkOka76af2xUOLw9/pWw1lGNE2grV0q9tODQhkowI2nJcxXJ6CzIMgFQcXJsaeBkmRzMrL1aJNyxT2/23+OxVleellQt36WMrTbhJCL+vzBLmht9iDlGYWesB+RsDyb6p333LYUTnz9wpoWHpWXvRiNe4tQNX/j0etrPlsaP6FqqU3hB/LkWwAAAA=) 0 0/100% 100%}
+}
