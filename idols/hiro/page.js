@@ -93,8 +93,9 @@ Gakumas.mount({
     const leaf = []; [...plant.querySelectorAll('.sway')].forEach((g, j) => { leaf[order[j]] = {g, grow: g.querySelector('.grow'), blade: g.querySelector('.blade'), young: g.querySelector('.young')} });
     leaf.forEach((l, i) => { l.grow.style.transformOrigin = at; l.blade.style.transformOrigin = '0 0'; l.bend = G.spring(l.g, {k: 12 - i % 3 * .8, c: 2.4, at}) });
     const hits = [...plant.querySelectorAll('.hit-leaf')], fixed = q.has('leaves') || q.has('grow');
-    // 已经当面长出来的叶数记着。在别的页面上凑齐的系列，打开这一页时还是原来那几片，等画面站定再长
-    let n = q.has('leaves') ? Math.max(1, Math.min(LEAVES.length, +q.get('leaves') || 3)) : Math.min(total(), G.store.get('leaves', total())), busy = false;
+    // 已经当面长出来的叶数记着。在别的页面上凑齐的系列，打开这一页时扣掉 G.owed()，等画面站定再当面长
+    const initLeaves = Math.min(LEAVES.length, 3 + Math.max(0, G.feted().length - G.owed()));
+    let n = q.has('leaves') ? Math.max(1, Math.min(LEAVES.length, +q.get('leaves') || 3)) : Math.min(total(), G.store.get('leaves', initLeaves)), busy = false;
     const keep = () => { if (!fixed) G.store.set('leaves', n) };
     if (n === total()) keep();
     const paint = () => leaf.forEach((l, i) => {

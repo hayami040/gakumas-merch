@@ -24,8 +24,6 @@ const NEEDLE = `<svg viewBox="0 0 60 20" aria-hidden="true"><path d="M1 10C1 6.6
 // 清单的记号：签名里最后那一笔连出来的心。“有”填上一层淡色，“想要”只有线
 const heart = kind => `<svg viewBox="654 595 42 47" aria-hidden="true">${kind === 'have' ? '<path d="M674 608.5C669 603 661.5 607 661 614.5C660.6 623 670 625 683 620.6C688 614 690 603 683.6 601C679 600.4 676 605 674 608.5Z" fill="currentColor" opacity=".22"/>' : ''}<path d="M693 615C681 622.5 668 625.5 663 621.8C659 618 662 607.4 668.6 605.2C672 604.4 674.4 607 673.4 612C674.6 606.6 679.6 600.8 684 601.2C690 602 689 612.4 684.6 620.4C680 628.6 672 636.6 663 641" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
-// 上次来时已经庆祝过几个系列（底座一开始就会把在别人页面上凑齐的也算进去，所以要在 mount 之前先看一眼）
-const FETED = (() => { try { const a = JSON.parse(localStorage.getItem('gakumas-rinami-feted')); return Array.isArray(a) ? a.length : null } catch (e) { return null } })();
 const SHELF = 116, SEAM = SHELF + 1.05;                                     // 针脚走在架子面上，在挂钩上面，不压挂钩
 Gakumas.mount({
   data: IDOL,
@@ -81,9 +79,9 @@ Gakumas.mount({
       const s2 = G.spring(null, {k: 30, c: 2.6, apply: a => lo.setAttribute('transform', `rotate(${a.toFixed(2)} 60 100)`)}); s2.to(() => -.6 * s1.a);   // 下半节总是晚到半拍
       const o = {g, drop: g.querySelector('.drop'), s1, s2}; tails.push(o); return o;
     }
-    // 该有几条＝2＋收齐的系列数；已经垂下来的另记一个数，垂完才加。这样在别人页面上凑齐的、上次没看完的，都会当面补垂
+    // 该有几条＝2＋收齐的系列数；已经垂下来的另记一个数，垂完才加。首次访问扣掉 G.owed()，这样在别人页面上凑齐的也会当面补垂
     const want = () => Math.min(5, 2 + G.feted().length), show = q.has('ribbons'), hung = () => { if (!show) G.store.set('ribbons', Math.max(0, Math.min(tails.length - 2, G.feted().length))) };
-    for (let i = 0, n = show ? +q.get('ribbons') : Math.min(want(), 2 + G.store.get('ribbons', FETED == null ? G.feted().length : FETED)); i < n; i++) addTail();
+    for (let i = 0, n = show ? +q.get('ribbons') : Math.min(want(), 2 + G.store.get('ribbons', Math.max(0, G.feted().length - G.owed()))); i < n; i++) addTail();
     hung();
     const flick = (v, d = 1) => tails.forEach((t, i) => t.s1.hit(d * v * (1 - i * .12)));
     let tm = 0, moved = -1e9, inside = false;

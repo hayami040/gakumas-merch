@@ -48,7 +48,7 @@ Gakumas.mount({
     const now = () => q.has('t') ? (+q.get('t') + (Date.now() - born) / 36e5 * run) % 24 : new Date().getHours() + new Date().getMinutes() / 60;
     const place = () => { G.put(nook, bx - 33, FLOOR - 10.2, 66, 11); G.put(turtle, tx, FLOOR - 2.7, 6, 3.6); turtle.classList.toggle('left', td < 0) };
     const TICK = 60000 / (run || 1);
-    light(now()); setInterval(() => { light(now()); place() }, TICK);
+    light(now());
     G.on('layout', u => { G.put(sun, 0, 0, W, H); sun.style.width = W * u + 'px'; place() });
 
     // 她很容易睡着：一会儿没动静，光就慢慢暗下来；真的动一下就醒。没人叫的话，整点自己醒一小会儿
@@ -57,8 +57,9 @@ Gakumas.mount({
     G.on('act', wake);
     let hour = new Date().getHours();
     const chime = () => { up(); G.push(G.pieces.filter(e => e.hang)[3], 1); clearTimeout(nt); nt = setTimeout(doze, 9000) };
-    // 月龟：只在她睡着的时候走，几秒挪一步，有人动就停；夜里朝月光走。走到哪记到哪
+    // 月龟：只在她睡着的时候走，几秒挪一步，有人动就停；夜里朝月光走。走到哪记到哪（后台标签页不空转，清单盖住时按设定照常走）
     setInterval(() => {
+      if (document.hidden) return;
       const h = new Date().getHours(); if (h !== hour) { hour = h; if (body.classList.contains('asleep')) chime() }
       if (G.calm || !body.classList.contains('asleep')) return;
       if (night) { if (Math.abs(bx - tx) < 2) return; td = Math.sign(bx - tx) } else if (tx > W - 12) td = -1; else if (tx < 8) td = 1;
@@ -160,22 +161,25 @@ Gakumas.mount({
     // 例外：早上 6 点和傍晚 6 点半，日光换月光，睡窝自己一下子从墙的一头到另一头，这时大家同一刻跟着换，不然会被睡窝压住
     let slept = 0, st, seen = bx;
     const unseen = () => body.classList.contains('covered') || document.hidden || (asleep() && performance.now() - slept > 6000);
-    const shift = () => {
+    const shift = forceUnseen => {
       clearTimeout(st);
       const n = arrange(), jump = n.hog !== at.hog || Math.abs(n.doll - at.doll) > 1;
       const flip = Math.abs(bx - seen) > 20; seen = bx;
-      if (jump && !flip && !unseen()) return;
-      if (jump && !flip && an) { st = setTimeout(shift, 500); return }                   // 正打着瞌睡，等这一下歪完
+      if (jump && !flip && !forceUnseen && !unseen()) return;
+      if (jump && !flip && an) { st = setTimeout(() => shift(forceUnseen), 500); return }   // 正打着瞌睡，等这一下歪完
       settle(n); if (jump && nod) nod.style.rotate = nods ? lean * (nods < 3 ? 1 : 5) + 'deg' : '';
       G.layout();
     };
-    setInterval(shift, TICK);                                                   // 和窗光同一个钟
-    document.addEventListener('visibilitychange', shift);
+    // 合并窗光与换位定时器：页面在后台或被清单盖住时不空转重绘，切回墙面/前台时按最新时间一次补算
+    setInterval(() => { if (!G.visible()) return; light(now()); place(); shift() }, TICK);
+    const refresh = () => { if (!G.visible()) return; light(now()); shift(true); place() };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh() });
+    G.on('view', v => { if (v === 'wall') refresh() });
     let was = false, hid = false;
     new MutationObserver(() => {
-      const c = body.classList.contains('covered'); if (c !== hid) { hid = c; if (c) shift() }
+      const c = body.classList.contains('covered'); if (c !== hid) { hid = c; if (c) { light(now()); shift(true) } }
       const on = asleep(); if (on === was) return; was = on; clearTimeout(st);
-      if (on) { slept = performance.now(); st = setTimeout(shift, 6600) }
+      if (on) { slept = performance.now(); st = setTimeout(() => shift(), 6600) }
       if (!nod) return;
       if (on) { clearTimeout(nt2); nt2 = setTimeout(drowse, 3000) } else upright();
     }).observe(body, {attributes: true, attributeFilter: ['class']});

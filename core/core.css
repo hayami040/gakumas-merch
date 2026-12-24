@@ -21,7 +21,7 @@ html{-webkit-text-size-adjust:100%}
   --t-snap:.08s;--t-ack:.16s;--t-small:.32s;--t-big:.64s;--t-slow:2.4s;
   --e-ack:cubic-bezier(.2,.7,.2,1);--e-fall:cubic-bezier(.333,0,.667,.333);--e-rise:cubic-bezier(.333,.667,.667,1);--e-move:cubic-bezier(.3,0,.15,1);--e-door:cubic-bezier(.3,.1,.2,1);
 }
-body{font:14px/1.6 "PingFang SC","Hiragino Sans GB",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;height:100vh;overflow:hidden;background:linear-gradient(var(--wall) calc(100% - 88px),var(--nav-floor,var(--floor)) 0)}
+body{font:14px/1.6 "PingFang SC","Hiragino Sans GB",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;height:100vh;height:100dvh;overflow:hidden;background:linear-gradient(var(--wall) calc(100% - 88px),var(--nav-floor,var(--floor)) 0)}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
 :lang(ja){font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -105,8 +105,8 @@ nav :focus-visible{outline-color:var(--on,var(--accent))}
 /* 全部收齐以后搭在架子边留下来的那一截银色纸带（落下来的那些画在一张画布上，见 core.js 的 finale） */
 .silver-rest svg{display:block;width:100%;height:100%;overflow:visible}
 .idols img{width:100%;height:100%;display:block;pointer-events:none;transform-origin:50% -18%}   /* 挂点在圆片上方，晃的是图，接鼠标的是不动的外层 */
-/* 切换偶像：墙面交叉淡化，像全场的应援棒换了颜色；底部那一排单独成组，原地不动 */
-@view-transition{navigation:auto}
+/* 切换偶像：墙面交叉淡化，像全场的应援棒换了颜色；底部那一排单独成组，原地不动。
+   教室↔墙的 door-in / door-out 过渡及 @view-transition 统一放在 core/door.css */
 /* 旧画面不动，新画面盖在上面淡入：叠出来和两边一起淡一样，不会偶尔有一帧偏亮 */
 @keyframes root-in{from{opacity:0}}
 ::view-transition-old(root){animation:none;mix-blend-mode:normal}
@@ -114,21 +114,6 @@ nav :focus-visible{outline-color:var(--on,var(--accent))}
 nav{view-transition-name:nav}
 ::view-transition-old(nav){animation:none;mix-blend-mode:normal}      /* 每面墙的地面色不一样，底部跟着墙面一起淡过去，用同一种淡法 */
 ::view-transition-new(nav){animation:root-in .26s ease both;mix-blend-mode:normal}
-/* 从首页的教室走进来（core.js 贴上 door-in 这个种类才用）：教室盖在上面，朝她那件东西推过去，从那件东西那里化开一个洞，越开越大；
-   她的墙在下面从同一个中心迎上来、站稳。一个动作：两层同一个中心、同一条曲线。洞的位置跟着教室一起放大，所以看着是从那件东西里走出来的。
-   --door-r 最小是 1px，不写 0：半径是 0 时 Safari 的引擎把整层当成透明的，教室会先闪没再冒出来（home/door.js 里同样）。
-   --door-* 是首页离开时量好的（见 home/door.js）。墙的两边各接出去 30vw（--door-band：墙、架子、地面的颜色），缩着的时候不露出画的边。退回去的那一半在 home/door.js，数要一起改 */
-@property --door-r{syntax:"<length>";inherits:false;initial-value:1px}
-@keyframes door-push{to{scale:var(--door-s,2)}}
-@keyframes door-open{0%,18%{--door-r:1px}68%,100%{--door-r:calc(var(--door-far,900)*1px)}}
-@keyframes door-melt{0%,42%{opacity:1}72%,100%{opacity:0}}
-@keyframes door-meet{from{scale:.7}}
-@keyframes door-nav{0%,42%{opacity:0}78%,100%{opacity:1}}
-:active-view-transition-type(door-in)::view-transition{background:var(--paint)}
-:active-view-transition-type(door-in)::view-transition-old(root){z-index:1;mix-blend-mode:normal;transform-origin:calc(var(--door-x,50)*1%) calc(var(--door-y,50)*1%);--hole:radial-gradient(circle at calc(var(--door-tx,50)*1%) calc(var(--door-ty,50)*1%),#0000 calc(var(--door-r) - 18vmax),#000 var(--door-r));-webkit-mask-image:var(--hole);mask-image:var(--hole);animation:door-push var(--t-big) var(--e-door) both,door-melt var(--t-big) linear both,door-open var(--t-big) linear both}
-:active-view-transition-type(door-in)::view-transition-new(root){mix-blend-mode:normal;box-sizing:content-box;left:-30vw;padding:0 30vw;background:var(--door-band,var(--paint));transform-origin:calc(30vw + var(--door-x,50)*1vw) calc(var(--door-y,50)*1%);animation:door-meet var(--t-big) var(--e-door) both}
-:active-view-transition-type(door-in)::view-transition-new(nav){animation:door-nav var(--t-big) linear both}
-@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 .tools{display:flex;gap:24px}
 .tools button,.tools a{height:32px;color:var(--on,var(--ink3));transition:color .4s}
 .tools a{display:flex;align-items:center;text-decoration:none;white-space:nowrap}

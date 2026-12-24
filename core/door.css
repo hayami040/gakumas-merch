@@ -1,0 +1,33 @@
+/* 教室首页与 14 面墙共用的跨页过渡样式（door-in / door-out），首页与各偶像页共同载入，避免双端参数漂移。
+   --door-r 最小是 1px，不写 0：半径是 0 时 Safari 的引擎把整层当成透明的，教室会先闪没再冒出来。 */
+:root{
+  --t-door:.64s;
+  --e-door:cubic-bezier(.3,.1,.2,1);
+  --door-soft:18vmax;
+}
+@view-transition{navigation:auto}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+.quiet:focus-visible{outline:none}   /* 用鼠标点进去再退回来：焦点回到她的名字上，不冒出键盘的焦点框 */
+
+@property --door-r{syntax:"<length>";inherits:false;initial-value:1px}
+
+/* 从首页的教室走进来（core.js 贴上 door-in） */
+@keyframes door-push{to{scale:var(--door-s,2)}}
+@keyframes door-open{0%,18%{--door-r:1px}68%,100%{--door-r:calc(var(--door-far,900)*1px)}}
+@keyframes door-melt{0%,42%{opacity:1}72%,100%{opacity:0}}
+@keyframes door-meet{from{scale:.7}}
+@keyframes door-nav{0%,42%{opacity:0}78%,100%{opacity:1}}
+:active-view-transition-type(door-in)::view-transition{background:var(--paint)}
+:active-view-transition-type(door-in)::view-transition-old(root){z-index:1;mix-blend-mode:normal;transform-origin:calc(var(--door-x,50)*1%) calc(var(--door-y,50)*1%);--hole:radial-gradient(circle at calc(var(--door-tx,50)*1%) calc(var(--door-ty,50)*1%),#0000 calc(var(--door-r) - var(--door-soft)),#000 var(--door-r));-webkit-mask-image:var(--hole);mask-image:var(--hole);animation:door-push var(--t-door) var(--e-door) both,door-melt var(--t-door) linear both,door-open var(--t-door) linear both}
+:active-view-transition-type(door-in)::view-transition-new(root){mix-blend-mode:normal;box-sizing:content-box;left:-30vw;padding:0 30vw;background:var(--door-band,var(--paint));transform-origin:calc(30vw + var(--door-x,50)*1vw) calc(var(--door-y,50)*1%);animation:door-meet var(--t-door) var(--e-door) both}
+:active-view-transition-type(door-in)::view-transition-new(nav){animation:door-nav var(--t-door) linear both}
+
+/* 从墙退回首页教室（home/door.js 贴上 door-out） */
+@keyframes door-back{from{scale:var(--door-s,2)}}
+@keyframes door-close{0%{--door-r:calc(var(--door-far,900)*1px)}62%,100%{--door-r:1px}}
+@keyframes door-show{0%{opacity:.01}16%,100%{opacity:1}}
+@keyframes door-away{to{scale:.6}}
+:active-view-transition-type(door-out)::view-transition{background:var(--door-band,#efe9e6)}
+:active-view-transition-type(door-out)::view-transition-old(root){mix-blend-mode:normal;box-sizing:content-box;left:-30vw;padding:0 30vw;background:var(--door-band);transform-origin:calc(30vw + var(--door-x,50)*1vw) calc(var(--door-y,50)*1%);animation:door-away var(--t-door) var(--e-door) both}
+:active-view-transition-type(door-out)::view-transition-new(root){mix-blend-mode:normal;transform-origin:calc(var(--door-x,50)*1%) calc(var(--door-y,50)*1%);--hole:radial-gradient(circle at calc(var(--door-tx,50)*1%) calc(var(--door-ty,50)*1%),#0000 calc(var(--door-r) - var(--door-soft)),#000 var(--door-r));-webkit-mask-image:var(--hole);mask-image:var(--hole);animation:door-back var(--t-door) var(--e-door) both,door-close var(--t-door) linear both,door-show var(--t-door) linear both}
+:active-view-transition-type(door-out)::view-transition-old(nav){animation-duration:.2s}

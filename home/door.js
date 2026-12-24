@@ -46,7 +46,7 @@ addEventListener('pagereveal', e => {
   if (w && w.who === s) root.style.setProperty('--door-band', w.band);
   t.types.add('door-out');
   // 还在退的时候就点下一件：过渡那一层会把点击吃掉（落在 html 上）。收掉过渡，把这一下补给它底下那件东西
-  const early = e => { if (e.target !== root) return; t.skipTransition(); const b = document.elementFromPoint(e.clientX, e.clientY), a = b && b.closest('a'); if (a) a.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, view: window, detail: e.detail, clientX: e.clientX, clientY: e.clientY, ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey})) };
+  const early = e => { if (e.target !== root) return; t.skipTransition(); const b = document.elementFromPoint(e.clientX, e.clientY), a = b && b.closest('a'); if (a) a.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, view: window, detail: e.detail, button: e.button, clientX: e.clientX, clientY: e.clientY, ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey, altKey: e.altKey})) };
   addEventListener('click', early); t.finished.then(() => removeEventListener('click', early), () => removeEventListener('click', early));
   // 先停在她的墙上，等教室那张大图解好、在底下画过两帧再退（最多等 0.6 秒）：不然教室是一块空的底色，图过一会儿才冒出来，刚起步还会卡一下
   const near = i => { const r = i.getBoundingClientRect(); return r.width && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight };
@@ -69,21 +69,7 @@ let back = false; const land = () => { if (back) { back = false; arrive() } };
 addEventListener('pageshow', e => { if (e.persisted) { back = true; setTimeout(land, 300) } });
 addEventListener('pagereveal', land);
 
-const css = document.createElement('style');
-css.textContent = `@view-transition{navigation:auto}
-@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
-.quiet:focus-visible{outline:none}
-/* 退回来，是走进去（底座样式里的 door-in）倒过来：教室从那件东西跟前退到全景，从四边往里合拢；墙在下面往那件东西那边缩，最后收在它身上 */
-@property --door-r{syntax:"<length>";inherits:false;initial-value:1px}
-@keyframes door-back{from{scale:var(--door-s,2)}}
-@keyframes door-close{0%{--door-r:calc(var(--door-far,900)*1px)}62%,100%{--door-r:1px}}
-@keyframes door-show{0%{opacity:.01}16%,100%{opacity:1}}
-@keyframes door-away{to{scale:.6}}
-:active-view-transition-type(door-out)::view-transition{background:var(--door-band,#efe9e6)}
-:active-view-transition-type(door-out)::view-transition-old(root){mix-blend-mode:normal;box-sizing:content-box;left:-30vw;padding:0 30vw;background:var(--door-band);transform-origin:calc(30vw + var(--door-x,50)*1vw) calc(var(--door-y,50)*1%);animation:door-away .64s cubic-bezier(.3,.1,.2,1) both}
-:active-view-transition-type(door-out)::view-transition-new(root){mix-blend-mode:normal;transform-origin:calc(var(--door-x,50)*1%) calc(var(--door-y,50)*1%);--hole:radial-gradient(circle at calc(var(--door-tx,50)*1%) calc(var(--door-ty,50)*1%),#0000 calc(var(--door-r) - 18vmax),#000 var(--door-r));-webkit-mask-image:var(--hole);mask-image:var(--hole);animation:door-back .64s cubic-bezier(.3,.1,.2,1) both,door-close .64s linear both,door-show .64s linear both}
-:active-view-transition-type(door-out)::view-transition-old(nav){animation-duration:.2s}`;
-document.head.append(css);
+/* 跨页过渡样式（@view-transition、door-out、.quiet）统一在 core/door.css 里定义 */
 
 window.Door = {open(o) { rect = o.rect; link = o.link; arrive() }};
 })();
