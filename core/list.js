@@ -32,13 +32,12 @@ window.GakumasList = function createList(ctx) {
     const groups = data.groups.map(gr => ({gr, rows: rowsBy[gr.id] || [], ym: ymOf(gr)})).filter(s => s.rows.length);
     const tall = s => 63 + s.rows.length * 72;             // 一节占的高：标题和节与节之间的空 63，每行 72。和 core.css 里的数一致
     const sec = s => `<section data-g="${esc(s.gr.id)}" data-ym="${esc(s.ym)}" style="--n:${s.rows.length}"><div class="h"><span lang="ja">${esc(s.gr.title)}</span>${s.gr.note ? `<span>${esc(s.gr.note)}</span>` : ''}<span>${esc(s.gr.date || '')}</span></div>${s.rows.map(row).join('')}</section>`;
-    const cols = [$('l'), $('r')]; let high = [0, 0];
+    const cols = [$('l'), $('r')], made = new Map(); let high = [0, 0];      // made：已经建好的节
     const side = s => { const c = oneCol.matches || high[0] <= high[1] ? 0 : 1; high[c] += tall(s); return cols[c] };
-    for (const s of groups) { side(s).insertAdjacentHTML('beforeend', sec(s)); yield }
-    oneCol.addEventListener('change', () => {                // 窗口拉宽、拉窄：同一批节重新分到两栏或一栏，勾选不变
-      const by = new Map([...cols[0].children, ...cols[1].children].map(e => [e.dataset.g, e])); high = [0, 0];
-      for (const s of groups) side(s).append(by.get(s.gr.id));
-    });
+    // 窗口拉宽、拉窄、平板横过来：同一批节照先后重新分到两栏或一栏，勾选不变。
+    // 要在开建之前就听着：建到一半才变宽窄的，已经建好的先重排，后面的接着新的排法走。等建完再听的话，前面分在右栏的那些（最新的几十个系列）会一直排在最末尾
+    oneCol.addEventListener('change', () => { high = [0, 0]; for (const s of groups) if (made.has(s)) side(s).append(made.get(s)) });
+    for (const s of groups) { const c = side(s); c.insertAdjacentHTML('beforeend', sec(s)); made.set(s, c.lastElementChild); yield }
     buildWhen(groups);
   }
 

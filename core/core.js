@@ -637,12 +637,12 @@ function mount(cfg) {
   });
   return G;
 }
-// 切换偶像时的跨页过渡如果被打断（连着点、点得太快），浏览器会报一条没人接的错；不影响使用，这里接住，控制台保持干净。
-// 从首页（教室）走进来、退回首页：给这次过渡贴一个种类 door-in，样式在 core.css；另一半在 home/door.js。
+// 从首页（教室）走进来、退回首页：给这次过渡贴一个种类 door-in，样式在 core/door.css；另一半在 home/door.js。
 // 首页离开时存下她那件东西在窗口的哪里（gakumas-door），这里照着推；这一页离开时存下自己的墙色（gakumas-wall），首页退回去时垫在底下。
 // 要在 pagereveal 里读，不能提前：后台预先打开的那一页，拿到的是打开那一刻的旧记录，真的进来以后才是新的
-// 走进来的过渡什么时候走完（performance.now 的时刻）
+// doorEnd：走进来的过渡什么时候走完（performance.now 的时刻）。走多久照 door.css 里的 --t-door，那边改了这里跟着变
 let doorEnd = 0;
+const doorWalks = () => { const v = getComputedStyle(document.documentElement).getPropertyValue('--t-door'); doorEnd = performance.now() + (parseFloat(v) * (/ms/.test(v) ? 1 : 1000) || T.big) + 60 };
 let drawn = false, doorHeld = Promise.resolve();           // drawn：第一帧画过了；doorHeld：过渡等图等完了没有
 requestAnimationFrame(() => requestAnimationFrame(() => { drawn = true }));
 // 图没下完先藏着（core.css 的 .late），下完了整张出来；第一帧画过以后才到的，淡进来。不然网慢时大图从上往下一截一截地露，墙上先是一条条细边
@@ -657,10 +657,11 @@ function hold(t) {
   const late = document.body.dataset.view === 'list' ? [] : [...document.querySelectorAll('#wall button>img')].filter(i => !(i.complete && i.naturalWidth)); if (!late.length) return;
   doorHeld = t.ready.then(() => {
     const run = document.getAnimations().filter(a => a.effect && /^::view-transition/.test(a.effect.pseudoElement || '')); run.forEach(a => a.pause());
-    return Promise.race([Promise.all(late.map(i => i.decode().catch(() => {}))), new Promise(r => setTimeout(r, 600))]).then(() => { run.forEach(a => a.play()); if (doorEnd) doorEnd = performance.now() + T.big + 60 });
+    return Promise.race([Promise.all(late.map(i => i.decode().catch(() => {}))), new Promise(r => setTimeout(r, 600))]).then(() => { run.forEach(a => a.play()); if (doorEnd) doorWalks() });
   }, () => {});
 }
 const note = k => { try { return JSON.parse(sessionStorage.getItem(k)) } catch (e) { return null } };
+// 跨页过渡如果被打断（连着点、点得太快），浏览器会报一条没人接的错；不影响使用，这里接住，控制台保持干净
 const quietly = t => { for (const k of ['ready', 'finished', 'updateCallbackDone']) t[k] && t[k].catch(() => {}) };
 // 墙缩着的时候两边会露出来：现在画面里横贯整个窗口的几条（架子、地面、各页自己的横杆）是什么颜色、在多高，照样接出去
 function band() {
@@ -682,7 +683,7 @@ addEventListener('pagereveal', e => {
   try { sessionStorage.removeItem('gakumas-door') } catch (_) {}
   const s = document.documentElement.style; s.setProperty('--door-band', band());
   for (const k of ['x', 'y', 's', 'tx', 'ty', 'far']) if (hit) s.setProperty('--door-' + k, d[k]); else s.removeProperty('--door-' + k);
-  t.types.add('door-in'); doorEnd = performance.now() + T.big + 60;
+  t.types.add('door-in'); doorWalks();
 });
 addEventListener('pageswap', e => {
   if (e.viewTransition) quietly(e.viewTransition);

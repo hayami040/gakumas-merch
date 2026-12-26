@@ -41,7 +41,8 @@ Gakumas.mount({
       const ev = Math.max(0, (h - 15) / 3.5), mo = Math.max(0, (9 - h) / 3), shade = night ? 'rgb(166 176 216)' : mix([222, 228, 242], [200, 194, 221], ev), pane = night ? 'rgb(238 243 255)' : ev ? mix([255, 255, 255], [255, 230, 192], ev) : mix([255, 255, 255], [255, 248, 234], mo);
       const x0 = bx - 40 - Math.tan(sk * Math.PI / 180) * ht; let p = '';
       for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) p += `<rect x="${c * 42}" y="${r * (ht / 3)}" width="38" height="${ht / 3 - 3}"/>`;
-      sun.innerHTML = `<defs><filter id="f" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${night ? 1.4 : lerp(.8, 1.6, off)}"/></filter></defs><rect x="${-W}" y="${-H}" width="${W * 3}" height="${H * 6}" fill="${shade}"/><g filter="url(#f)" fill="${pane}" transform="translate(${x0} ${top}) skewX(${sk})">${p}</g>`;
+      // 罩住整面墙的那一层往上画到四倍高：手机窗口又窄又高，墙上面多出一大截，只画一倍的话最顶上会露出一条没罩到的浅色带
+      sun.innerHTML = `<defs><filter id="f" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${night ? 1.4 : lerp(.8, 1.6, off)}"/></filter></defs><rect x="${-W}" y="${-H * 4}" width="${W * 3}" height="${H * 9}" fill="${shade}"/><g filter="url(#f)" fill="${pane}" transform="translate(${x0} ${top}) skewX(${sk})">${p}</g>`;
       G.ground(shade);
     }
     const run = +q.get('run') || 0, born = Date.now();      // 调试：&run=60 让钟从 t 开始走快 60 倍

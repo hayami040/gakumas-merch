@@ -19,7 +19,7 @@ html{-webkit-text-size-adjust:100%}
   --num:system-ui,"PingFang SC",sans-serif;      /* 成列的数字用系统字体：苹方的数字不等宽，tabular-nums 对它不起作用 */
   /* 全站共用的时长和缓动：收走、应答、小件、大件、慢动作；应＝回应用户，掉和抛＝匀加速，挪＝从静止到静止 */
   --t-snap:.08s;--t-ack:.16s;--t-small:.32s;--t-big:.64s;--t-slow:2.4s;
-  --e-ack:cubic-bezier(.2,.7,.2,1);--e-fall:cubic-bezier(.333,0,.667,.333);--e-rise:cubic-bezier(.333,.667,.667,1);--e-move:cubic-bezier(.3,0,.15,1);--e-door:cubic-bezier(.3,.1,.2,1);
+  --e-ack:cubic-bezier(.2,.7,.2,1);--e-fall:cubic-bezier(.333,0,.667,.333);--e-rise:cubic-bezier(.333,.667,.667,1);--e-move:cubic-bezier(.3,0,.15,1);
 }
 body{font:14px/1.6 "PingFang SC","Hiragino Sans GB",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;height:100vh;height:100dvh;overflow:hidden;background:linear-gradient(var(--wall) calc(100% - 88px),var(--nav-floor,var(--floor)) 0)}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
@@ -102,7 +102,7 @@ nav :focus-visible{outline-color:var(--on,var(--accent))}
 .idols a:active img,.idols a:not([aria-current]):active img{scale:.94}
 .idols img{transition:scale var(--t-snap)}
 .covered #wall{visibility:hidden}                    /* 清单盖满以后墙不用再画 */
-/* 全部收齐以后搭在架子边留下来的那一截银色纸带（落下来的那些画在一张画布上，见 core.js 的 finale） */
+/* 全部收齐以后搭在架子边留下来的那一截银色纸带（落下来的那些画在一张画布上，见 finale.js） */
 .silver-rest svg{display:block;width:100%;height:100%;overflow:visible}
 .idols img{width:100%;height:100%;display:block;pointer-events:none;transform-origin:50% -18%}   /* 挂点在圆片上方，晃的是图，接鼠标的是不动的外层 */
 /* 切换偶像：墙面交叉淡化，像全场的应援棒换了颜色；底部那一排单独成组，原地不动。
@@ -134,7 +134,7 @@ nav{view-transition-name:nav}
   .idols[data-more-left]~.more.to-left,.idols[data-more-right]~.more.to-right{display:grid}
   .more svg{display:block;width:12px;height:12px}
 }
-/* 清单在窄窗口里排成一栏（谁先谁后由 core.js 排）；手机上一行放不下，尺寸和价格挪到品名下面，行加高 */
+/* 清单在窄窗口里排成一栏（谁先谁后由 list.js 排）；手机上一行放不下，尺寸和价格挪到品名下面，行加高 */
 @media (max-width:1000px){.sheet{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){
   :root{--row:112px}

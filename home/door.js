@@ -1,4 +1,4 @@
-/* 教室和各位的墙之间的过渡：走进去、退回来，和回来以后焦点落在哪。首页这一半在这里，墙那一半在 core/core.js 的末尾和 core.css。
+/* 教室和各位的墙之间的过渡：走进去、退回来，和回来以后焦点落在哪。首页这一半在这里，墙那一半在 core/core.js 的末尾；两边的样式都在 core/door.css。
    首页先把东西和名字都摆好，再调用 Door.open({rect: 名字 => 她那件东西的 DOMRect 或 null, link: 名字 => 黑板上她的 <a>})。
    要在第一帧之前跑完（普通 <script>，放在 #end 前面，<head> 里有 rel="expect"），不然退回来时没有过渡。说明见 core/README.md。 */
 (function () {
